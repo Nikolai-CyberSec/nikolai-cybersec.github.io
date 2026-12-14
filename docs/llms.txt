@@ -1,0 +1,21 @@
+# Security Lab and Core Study
+
+> Study apps for mobile and network security and the CompTIA A+ exams.
+
+Every app is free to download, has a free part, and sells the full course as a one-time purchase. No account, no ads, no analytics; works offline.
+
+## Apps
+
+- [Security Lab: Android](https://nikolai-cybersec.github.io/security-lab-android/): Practice Android security code reviews with lessons, quizzes and cases.
+- [Security Lab: iOS](https://nikolai-cybersec.github.io/security-lab-ios/): Practice iOS security code reviews with lessons, quizzes and cases.
+- [Security Lab: Network](https://nikolai-cybersec.github.io/security-lab-network/): Learn network security by reviewing real configurations, with quizzes and labs.
+- [Core One Study](https://nikolai-cybersec.github.io/core-one-study/): Practice for CompTIA A+ Core 1 (220-1201) with lessons, drills, mock exams and a help desk simulator.
+- [Core Two Study](https://nikolai-cybersec.github.io/core-two-study/): Practice for CompTIA A+ Core 2 (220-1202) with lessons, drills and mock exams.
+
+## Privacy
+
+- [Security Lab: Android privacy policy](https://nikolai-cybersec.github.io/security-lab-android/privacy/)
+- [Security Lab: iOS privacy policy](https://nikolai-cybersec.github.io/security-lab-ios/privacy/)
+- [Security Lab: Network privacy policy](https://nikolai-cybersec.github.io/security-lab-network/privacy/)
+- [Core One Study privacy policy](https://nikolai-cybersec.github.io/core-one-study/privacy/)
+- [Core Two Study privacy policy](https://nikolai-cybersec.github.io/core-two-study/privacy/)

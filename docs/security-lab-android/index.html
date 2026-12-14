@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Lab: Android: Practice Android security code reviews with lessons, quizzes and cases</title>
+<meta name="description" content="Practice Android security code reviews with lessons, quizzes and cases.">
+<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-android/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Security Lab: Android: Practice Android security code reviews with lessons, quizzes and cases">
+<meta property="og:description" content="Practice Android security code reviews with lessons, quizzes and cases.">
+<meta property="og:url" content="https://nikolai-cybersec.github.io/security-lab-android/">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab: Android","description":"Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it.","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android","url":"https://nikolai-cybersec.github.io/security-lab-android/","keywords":"Android security, Kotlin code review, OWASP MASVS, mobile app security, Android Keystore","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download, with a one-time in-app purchase for the full course."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC."}}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Security Lab and Core Study</a></header>
+<main>
+<section class="hero">
+<p class="family">Security Lab</p>
+<h1>Security Lab: Android</h1>
+<p class="lead">Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it.</p>
+<ul class="facts"><li>13 modules</li><li>312 quiz questions</li><li>13 cases</li><li>Hands-on labs</li></ul>
+<p class="stores soon">Coming soon to the App Store and Google Play.</p>
+</section>
+<section><h2>How it works</h2><p>Each module has a lesson, short quizzes, guided reviews, a hands-on lab you can export, and tasks to inspect and solve. Revisit missed questions and track your progress. Claims in the lessons link to Android Developers, AOSP and OWASP MASVS pages.</p><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access, a one-time purchase, opens the other ten modules. There is no subscription.</p><p>No account, no ads and no analytics. Your progress stays on your device. <a href="/security-lab-android/privacy/">Privacy policy</a>.</p></section>
+<section><h2>Modules</h2><ol class="topics"><li>Android Security Model <span class="tag">Free</span></li><li>Android App Internals <span class="tag">Free</span></li><li>Android Components and IPC <span class="tag">Free</span></li><li>Data Storage and Keystore</li><li>Network and TLS</li><li>Authentication and Sessions</li><li>WebView and Untrusted Input</li><li>Dependencies and Release Builds</li><li>Privacy and Resilience</li><li>Screens and Notifications</li><li>Updates and Platform Versions</li><li>Identifiers and User Data</li><li>Threat Modeling and Resilience</li></ol></section>
+<section><h2>Try sample questions</h2><p>These come from the free part of the app.</p><article class="question">
+<h3>Question 1</h3>
+<p>Why can't an ordinary app with a different UID read note.txt directly from the Notes app's filesDir?</p>
+<ol class="options"><li><span class="letter">A</span> The manifest hides the filename from other apps' file listings.</li><li><span class="letter">B</span> Android ties internal files to the app's own identity.</li><li><span class="letter">C</span> Reading another app's file requires holding the microphone permission.</li><li><span class="letter">D</span> Only a system service process can read files in any filesDir.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>B. Android ties internal files to the app's own identity.</strong></p>
+<p>The file is in Notes' private internal directory. Notes can read it, while an ordinary app under a different UID has no direct access.</p>
+<p class="source">Source: <a href="https://developer.android.com/training/data-storage/app-specific">developer.android.com/training/data-storage/app-specific</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 2</h3>
+<p>An APK contains assets/example-note.txt. What can you conclude?</p>
+<ol class="options"><li><span class="letter">A</span> The app creates that file on its first launch.</li><li><span class="letter">B</span> Only components with the same UID can read it after installation.</li><li><span class="letter">C</span> Anyone with a copy of the APK can read that packaged file.</li><li><span class="letter">D</span> The file can only be decrypted after verifying the signing certificate.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>C. Anyone with a copy of the APK can read that packaged file.</strong></p>
+<p>The lab reads the asset directly from the APK. Android's app sandbox protects private runtime files, while this asset already ships inside the package.</p>
+<p class="source">Source: <a href="https://developer.android.com/studio/debug/apk-analyzer">developer.android.com/studio/debug/apk-analyzer</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 3</h3>
+<p>How can Notes give a viewer read access to just one selected PDF?</p>
+<ol class="options"><li><span class="letter">A</span> Tell the viewer the exact filename inside Notes' private filesDir.</li><li><span class="letter">B</span> Give the viewer temporary read access to that one file's content URI.</li><li><span class="letter">C</span> Make the whole provider public so any app can read all its data.</li><li><span class="letter">D</span> Add the viewer's package to the &lt;queries&gt; element of Notes.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>B. Give the viewer temporary read access to that one file's content URI.</strong></p>
+<p>A grant for a specific URI gives the viewer the required read access to that file. Other notes and operations remain outside the grant.</p>
+<p class="source">Source: <a href="https://developer.android.com/training/secure-file-sharing">developer.android.com/training/secure-file-sharing</a></p>
+</details>
+</article></section>
+<section><h2>Questions and answers</h2><h3>Is it free?</h3><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p>
+<h3>Do I need an account?</h3><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p>
+<h3>Does it work offline?</h3><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p>
+<h3>Who is it for?</h3><p>Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing.</p>
+<h3>Is it affiliated with the platform vendor?</h3><p>No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p></section>
+<p class="trademark">Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p>
+</main>
+<footer class="bottom">
+<nav aria-label="Privacy policies"><h2>Privacy policies</h2><ul><li><a href="/security-lab-android/privacy/">Security Lab: Android</a></li><li><a href="/security-lab-ios/privacy/">Security Lab: iOS</a></li><li><a href="/security-lab-network/privacy/">Security Lab: Network</a></li><li><a href="/core-one-study/privacy/">Core One Study</a></li><li><a href="/core-two-study/privacy/">Core Two Study</a></li></ul></nav>
+<p>Published by [not filled in yet]. Contact: [not filled in yet].</p>
+<p>The apps are independent study material. Product and company names are trademarks of their owners.</p>
+</footer>
+</body>
+</html>

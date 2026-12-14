@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Lab: iOS: Practice iOS security code reviews with lessons, quizzes and cases</title>
+<meta name="description" content="Practice iOS security code reviews with lessons, quizzes and cases.">
+<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-ios/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Security Lab: iOS: Practice iOS security code reviews with lessons, quizzes and cases">
+<meta property="og:description" content="Practice iOS security code reviews with lessons, quizzes and cases.">
+<meta property="og:url" content="https://nikolai-cybersec.github.io/security-lab-ios/">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab: iOS","description":"Spot iOS security flaws before you ship. Review a short Swift example, choose what you would flag in a pull request, and see how to fix it.","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android","url":"https://nikolai-cybersec.github.io/security-lab-ios/","keywords":"iOS security, Swift code review, OWASP MASVS, Keychain, App Transport Security","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download, with a one-time in-app purchase for the full course."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot iOS security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course and has not been authorized, sponsored, or otherwise approved by Apple Inc."}}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Security Lab and Core Study</a></header>
+<main>
+<section class="hero">
+<p class="family">Security Lab</p>
+<h1>Security Lab: iOS</h1>
+<p class="lead">Spot iOS security flaws before you ship. Review a short Swift example, choose what you would flag in a pull request, and see how to fix it.</p>
+<ul class="facts"><li>13 modules</li><li>312 quiz questions</li><li>13 cases</li><li>Hands-on labs</li></ul>
+<p class="stores soon">Coming soon to the App Store and Google Play.</p>
+</section>
+<section><h2>How it works</h2><p>Each module has a lesson, short quizzes, guided reviews, a hands-on lab you can export, and tasks to inspect and solve. Revisit missed questions and track your progress. Claims in the lessons link to Apple developer documentation and OWASP MASVS pages.</p><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access, a one-time purchase, opens the other ten modules. There is no subscription.</p><p>No account, no ads and no analytics. Your progress stays on your device. <a href="/security-lab-ios/privacy/">Privacy policy</a>.</p></section>
+<section><h2>Modules</h2><ol class="topics"><li>iOS Security Model <span class="tag">Free</span></li><li>iOS App Internals <span class="tag">Free</span></li><li>Links and Shared Containers <span class="tag">Free</span></li><li>Data Protection and Keychain</li><li>Network and TLS</li><li>Authentication and Sessions</li><li>WKWebView and Untrusted Input</li><li>Dependencies and Release Builds</li><li>Privacy and Resilience</li><li>Screens and Notifications</li><li>Updates and Platform Versions</li><li>Privacy and User Data</li><li>Threat Modeling and Resilience</li></ol></section>
+<section><h2>Try sample questions</h2><p>These come from the free part of the app.</p><article class="question">
+<h3>Question 1</h3>
+<p>Another App Store app learns the exact path of Notes' private note.txt. What can it do with that path?</p>
+<ol class="options"><li><span class="letter">A</span> Read the file, because a known full path lets any app skip the container check.</li><li><span class="letter">B</span> Read the file once the device has been unlocked by the owner.</li><li><span class="letter">C</span> Nothing directly, because the sandbox keeps Notes' files from other apps.</li><li><span class="letter">D</span> Read the file if both apps were installed from the App Store.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>C. Nothing directly, because the sandbox keeps Notes' files from other apps.</strong></p>
+<p>All third-party apps are sandboxed, and the sandbox is designed to keep apps from gathering information stored by other apps. Knowing a path does not change that.</p>
+<p class="source">Source: <a href="https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web">support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 2</h3>
+<p>How does an app read a custom key from its Info.plist at run time?</p>
+<ol class="options"><li><span class="letter">A</span> Through the Keychain, using the key as the item label.</li><li><span class="letter">B</span> Through UserDefaults, which mirrors the whole Info.plist.</li><li><span class="letter">C</span> Through Bundle, for example object(forInfoDictionaryKey:).</li><li><span class="letter">D</span> Through an entitlement that names the key it may read.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>C. Through Bundle, for example object(forInfoDictionaryKey:).</strong></p>
+<p>Apps access Info.plist values through a Bundle instance, for example the bundleIdentifier property or object(forInfoDictionaryKey:).</p>
+<p class="source">Source: <a href="https://developer.apple.com/documentation/bundleresources/information-property-list">developer.apple.com/documentation/bundleresources/information-property-list</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 3</h3>
+<p>Which way of reading an incoming custom URL does Apple recommend?</p>
+<ol class="options"><li><span class="letter">A</span> Extract components with NSURLComponents APIs.</li><li><span class="letter">B</span> Split the string on ? and &amp; with your own code.</li><li><span class="letter">C</span> Match the whole string with a regular expression.</li><li><span class="letter">D</span> Pass the string to a web view to resolve it.</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>A. Extract components with NSURLComponents APIs.</strong></p>
+<p>To ensure the URL is parsed correctly, use NSURLComponents APIs to extract the components.</p>
+<p class="source">Source: <a href="https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app">developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app</a></p>
+</details>
+</article></section>
+<section><h2>Questions and answers</h2><h3>Is it free?</h3><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p>
+<h3>Do I need an account?</h3><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p>
+<h3>Does it work offline?</h3><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p>
+<h3>Who is it for?</h3><p>Developers, reviewers and security engineers who want to spot iOS security problems in code before release. Examples are for defensive review and fixing.</p>
+<h3>Is it affiliated with the platform vendor?</h3><p>No. Security Lab is an independent course and has not been authorized, sponsored, or otherwise approved by Apple Inc.</p></section>
+<p class="trademark">Security Lab is an independent course and has not been authorized, sponsored, or otherwise approved by Apple Inc. Apple, iPhone and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. IOS is a trademark or registered trademark of Cisco in the U.S. and other countries and is used under license.</p>
+</main>
+<footer class="bottom">
+<nav aria-label="Privacy policies"><h2>Privacy policies</h2><ul><li><a href="/security-lab-android/privacy/">Security Lab: Android</a></li><li><a href="/security-lab-ios/privacy/">Security Lab: iOS</a></li><li><a href="/security-lab-network/privacy/">Security Lab: Network</a></li><li><a href="/core-one-study/privacy/">Core One Study</a></li><li><a href="/core-two-study/privacy/">Core Two Study</a></li></ul></nav>
+<p>Published by [not filled in yet]. Contact: [not filled in yet].</p>
+<p>The apps are independent study material. Product and company names are trademarks of their owners.</p>
+</footer>
+</body>
+</html>

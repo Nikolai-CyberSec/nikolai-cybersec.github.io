@@ -1,0 +1,233 @@
+{
+ "security-lab-android": [
+  {
+   "id": "android-security-model-private-file",
+   "prompt": "Why can't an ordinary app with a different UID read note.txt directly from the Notes app's filesDir?",
+   "options": [
+    {
+     "id": "a",
+     "text": "The manifest hides the filename from other apps' file listings."
+    },
+    {
+     "id": "b",
+     "text": "Android ties internal files to the app's own identity."
+    },
+    {
+     "id": "c",
+     "text": "Reading another app's file requires holding the microphone permission."
+    },
+    {
+     "id": "d",
+     "text": "Only a system service process can read files in any filesDir."
+    }
+   ],
+   "answerId": "b",
+   "explanation": "The file is in Notes' private internal directory. Notes can read it, while an ordinary app under a different UID has no direct access.",
+   "source": "https://developer.android.com/training/data-storage/app-specific"
+  },
+  {
+   "id": "android-application-internals-asset",
+   "prompt": "An APK contains assets/example-note.txt. What can you conclude?",
+   "options": [
+    {
+     "id": "a",
+     "text": "The app creates that file on its first launch."
+    },
+    {
+     "id": "b",
+     "text": "Only components with the same UID can read it after installation."
+    },
+    {
+     "id": "c",
+     "text": "Anyone with a copy of the APK can read that packaged file."
+    },
+    {
+     "id": "d",
+     "text": "The file can only be decrypted after verifying the signing certificate."
+    }
+   ],
+   "answerId": "c",
+   "explanation": "The lab reads the asset directly from the APK. Android's app sandbox protects private runtime files, while this asset already ships inside the package.",
+   "source": "https://developer.android.com/studio/debug/apk-analyzer"
+  },
+  {
+   "id": "android-components-and-ipc-file-grant",
+   "prompt": "How can Notes give a viewer read access to just one selected PDF?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Tell the viewer the exact filename inside Notes' private filesDir."
+    },
+    {
+     "id": "b",
+     "text": "Give the viewer temporary read access to that one file's content URI."
+    },
+    {
+     "id": "c",
+     "text": "Make the whole provider public so any app can read all its data."
+    },
+    {
+     "id": "d",
+     "text": "Add the viewer's package to the <queries> element of Notes."
+    }
+   ],
+   "answerId": "b",
+   "explanation": "A grant for a specific URI gives the viewer the required read access to that file. Other notes and operations remain outside the grant.",
+   "source": "https://developer.android.com/training/secure-file-sharing"
+  }
+ ],
+ "security-lab-ios": [
+  {
+   "id": "ios-security-model-path-known",
+   "prompt": "Another App Store app learns the exact path of Notes' private note.txt. What can it do with that path?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Read the file, because a known full path lets any app skip the container check."
+    },
+    {
+     "id": "b",
+     "text": "Read the file once the device has been unlocked by the owner."
+    },
+    {
+     "id": "c",
+     "text": "Nothing directly, because the sandbox keeps Notes' files from other apps."
+    },
+    {
+     "id": "d",
+     "text": "Read the file if both apps were installed from the App Store."
+    }
+   ],
+   "answerId": "c",
+   "explanation": "All third-party apps are sandboxed, and the sandbox is designed to keep apps from gathering information stored by other apps. Knowing a path does not change that.",
+   "source": "https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web"
+  },
+  {
+   "id": "ios-app-internals-plist-read",
+   "prompt": "How does an app read a custom key from its Info.plist at run time?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Through the Keychain, using the key as the item label."
+    },
+    {
+     "id": "b",
+     "text": "Through UserDefaults, which mirrors the whole Info.plist."
+    },
+    {
+     "id": "c",
+     "text": "Through Bundle, for example object(forInfoDictionaryKey:)."
+    },
+    {
+     "id": "d",
+     "text": "Through an entitlement that names the key it may read."
+    }
+   ],
+   "answerId": "c",
+   "explanation": "Apps access Info.plist values through a Bundle instance, for example the bundleIdentifier property or object(forInfoDictionaryKey:).",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list"
+  },
+  {
+   "id": "ios-links-and-sharing-scheme-parse",
+   "prompt": "Which way of reading an incoming custom URL does Apple recommend?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Extract components with NSURLComponents APIs."
+    },
+    {
+     "id": "b",
+     "text": "Split the string on ? and & with your own code."
+    },
+    {
+     "id": "c",
+     "text": "Match the whole string with a regular expression."
+    },
+    {
+     "id": "d",
+     "text": "Pass the string to a web view to resolve it."
+    }
+   ],
+   "answerId": "a",
+   "explanation": "To ensure the URL is parsed correctly, use NSURLComponents APIs to extract the components.",
+   "source": "https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app"
+  }
+ ],
+ "security-lab-network": [
+  {
+   "id": "network-security-foundations-flow-inventory",
+   "prompt": "What does CSF 2.0 outcome ID.AM-03 ask an organization to maintain?",
+   "options": [
+    {
+     "id": "a",
+     "text": "A catalogue of the vulnerabilities found on every network device"
+    },
+    {
+     "id": "b",
+     "text": "Backup copies of the configuration of each network device and firewall"
+    },
+    {
+     "id": "c",
+     "text": "Representations of authorized network communication and data flows"
+    },
+    {
+     "id": "d",
+     "text": "A schedule showing when each firewall rule was last reviewed by its owner"
+    }
+   ],
+   "answerId": "c",
+   "explanation": "ID.AM-03 asks that representations of the organization's authorized network communication and internal and external network data flows are maintained. Vulnerability lists, backups, and review schedules are useful, but they are not this outcome.",
+   "source": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
+  },
+  {
+   "id": "packets-and-protocol-analysis-two-filter-languages",
+   "prompt": "Which statement about Wireshark capture filters and display filters is correct?",
+   "options": [
+    {
+     "id": "a",
+     "text": "They are two different languages, and capture filters use libpcap syntax"
+    },
+    {
+     "id": "b",
+     "text": "Both use one syntax, so a filter can be copied from one to the other"
+    },
+    {
+     "id": "c",
+     "text": "Display filters run on the network card before any packet is captured"
+    },
+    {
+     "id": "d",
+     "text": "Capture filters accept field names such as ip.addr==192.168.0.1"
+    }
+   ],
+   "answerId": "a",
+   "explanation": "Wireshark has two filtering languages. Capture filters use the libpcap syntax documented in pcap-filter, and display filters are a separate language with field names such as ip.addr.",
+   "source": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html"
+  },
+  {
+   "id": "firewalls-and-filtering-forged-ack",
+   "prompt": "A packet arrives with TCP flags claiming it belongs to an established connection. What does a stateful firewall check first?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Whether that connection is listed in its state table"
+    },
+    {
+     "id": "b",
+     "text": "Whether the TTL matches the sender's operating system"
+    },
+    {
+     "id": "c",
+     "text": "Whether the source port number is above 1024"
+    },
+    {
+     "id": "d",
+     "text": "Whether the payload matches a known attack signature"
+    }
+   ],
+   "answerId": "a",
+   "explanation": "SP 800-41 gives this example: an attacker crafts a header that looks like part of an established connection, and a stateful firewall first verifies that the connection is in its state table.",
+   "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf"
+  }
+ ]
+}

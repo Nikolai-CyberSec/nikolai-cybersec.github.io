@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Lab: Network: Learn network security by reviewing real configurations, with quizzes and labs</title>
+<meta name="description" content="Learn network security by reviewing real configurations, with quizzes and labs.">
+<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-network/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Security Lab: Network: Learn network security by reviewing real configurations, with quizzes and labs">
+<meta property="og:description" content="Learn network security by reviewing real configurations, with quizzes and labs.">
+<meta property="og:url" content="https://nikolai-cybersec.github.io/security-lab-network/">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab: Network","description":"Spot network security flaws before they reach production. Review a short configuration, choose what you would flag in a change request, and see how to fix it.","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android","url":"https://nikolai-cybersec.github.io/security-lab-network/","keywords":"network security, firewall configuration review, TLS, DNS security, zero trust, Wireshark","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download, with a one-time in-app purchase for the full course."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot network security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by the organizations and vendors it cites. Product and company names are trademarks of their owners."}}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Security Lab and Core Study</a></header>
+<main>
+<section class="hero">
+<p class="family">Security Lab</p>
+<h1>Security Lab: Network</h1>
+<p class="lead">Spot network security flaws before they reach production. Review a short configuration, choose what you would flag in a change request, and see how to fix it.</p>
+<ul class="facts"><li>13 modules</li><li>312 quiz questions</li><li>13 cases</li><li>Hands-on labs</li></ul>
+<p class="stores soon">Coming soon to the App Store and Google Play.</p>
+</section>
+<section><h2>How it works</h2><p>Each module has a lesson, short quizzes, guided reviews, a hands-on lab you can export, and tasks to inspect and solve. Revisit missed questions and track your progress. Claims in the lessons link to their sources, such as RFCs, NIST publications and vendor documentation.</p><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access, a one-time purchase, opens the other ten modules. There is no subscription.</p><p>No account, no ads and no analytics. Your progress stays on your device. <a href="/security-lab-network/privacy/">Privacy policy</a>.</p></section>
+<section><h2>Modules</h2><ol class="topics"><li>Network Security Foundations <span class="tag">Free</span></li><li>Packets and Protocol Analysis <span class="tag">Free</span></li><li>Firewalls and Filtering <span class="tag">Free</span></li><li>Segmentation and Architecture</li><li>TLS and PKI</li><li>DNS Security</li><li>Email and Web Edge Security</li><li>VPN and Zero Trust</li><li>Wireless and Network Access</li><li>Monitoring and Detection</li><li>DDoS and Routing Resilience</li><li>Cloud Network Boundary</li><li>Response and Network Review</li></ol></section>
+<section><h2>Try sample questions</h2><p>These come from the free part of the app.</p><article class="question">
+<h3>Question 1</h3>
+<p>What does CSF 2.0 outcome ID.AM-03 ask an organization to maintain?</p>
+<ol class="options"><li><span class="letter">A</span> A catalogue of the vulnerabilities found on every network device</li><li><span class="letter">B</span> Backup copies of the configuration of each network device and firewall</li><li><span class="letter">C</span> Representations of authorized network communication and data flows</li><li><span class="letter">D</span> A schedule showing when each firewall rule was last reviewed by its owner</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>C. Representations of authorized network communication and data flows</strong></p>
+<p>ID.AM-03 asks that representations of the organization's authorized network communication and internal and external network data flows are maintained. Vulnerability lists, backups, and review schedules are useful, but they are not this outcome.</p>
+<p class="source">Source: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf">nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 2</h3>
+<p>Which statement about Wireshark capture filters and display filters is correct?</p>
+<ol class="options"><li><span class="letter">A</span> They are two different languages, and capture filters use libpcap syntax</li><li><span class="letter">B</span> Both use one syntax, so a filter can be copied from one to the other</li><li><span class="letter">C</span> Display filters run on the network card before any packet is captured</li><li><span class="letter">D</span> Capture filters accept field names such as ip.addr==192.168.0.1</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>A. They are two different languages, and capture filters use libpcap syntax</strong></p>
+<p>Wireshark has two filtering languages. Capture filters use the libpcap syntax documented in pcap-filter, and display filters are a separate language with field names such as ip.addr.</p>
+<p class="source">Source: <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html">www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html</a></p>
+</details>
+</article>
+<article class="question">
+<h3>Question 3</h3>
+<p>A packet arrives with TCP flags claiming it belongs to an established connection. What does a stateful firewall check first?</p>
+<ol class="options"><li><span class="letter">A</span> Whether that connection is listed in its state table</li><li><span class="letter">B</span> Whether the TTL matches the sender's operating system</li><li><span class="letter">C</span> Whether the source port number is above 1024</li><li><span class="letter">D</span> Whether the payload matches a known attack signature</li></ol>
+<details><summary>Show answer</summary>
+<p><strong>A. Whether that connection is listed in its state table</strong></p>
+<p>SP 800-41 gives this example: an attacker crafts a header that looks like part of an established connection, and a stateful firewall first verifies that the connection is in its state table.</p>
+<p class="source">Source: <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf">nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf</a></p>
+</details>
+</article></section>
+<section><h2>Questions and answers</h2><h3>Is it free?</h3><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p>
+<h3>Do I need an account?</h3><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p>
+<h3>Does it work offline?</h3><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p>
+<h3>Who is it for?</h3><p>Developers, reviewers and security engineers who want to spot network security problems in code before release. Examples are for defensive review and fixing.</p>
+<h3>Is it affiliated with the platform vendor?</h3><p>No. Security Lab is an independent course, not affiliated with or endorsed by the organizations and vendors it cites. Product and company names are trademarks of their owners.</p></section>
+<p class="trademark">Security Lab is an independent course, not affiliated with or endorsed by the organizations and vendors it cites. Product and company names are trademarks of their owners.</p>
+</main>
+<footer class="bottom">
+<nav aria-label="Privacy policies"><h2>Privacy policies</h2><ul><li><a href="/security-lab-android/privacy/">Security Lab: Android</a></li><li><a href="/security-lab-ios/privacy/">Security Lab: iOS</a></li><li><a href="/security-lab-network/privacy/">Security Lab: Network</a></li><li><a href="/core-one-study/privacy/">Core One Study</a></li><li><a href="/core-two-study/privacy/">Core Two Study</a></li></ul></nav>
+<p>Published by [not filled in yet]. Contact: [not filled in yet].</p>
+<p>The apps are independent study material. Product and company names are trademarks of their owners.</p>
+</footer>
+</body>
+</html>
