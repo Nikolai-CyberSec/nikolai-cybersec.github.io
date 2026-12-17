@@ -43,8 +43,10 @@ const coreFaq = (exam, code) => [
 export const apps = [
   {
     slug: 'security-lab-android',
-    name: 'Security Lab: Android',
+    name: 'Security Lab for Android',
     family: 'Security Lab',
+    // Google Play only: App Review Guideline 2.3.10 bars other mobile platforms' names from an App Store app.
+    playOnly: true,
     tagline: 'Practice Android security code reviews with lessons, quizzes and cases.',
     intro: 'Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it.',
     facts: ['13 modules', '312 quiz questions', '13 cases', 'Hands-on labs'],

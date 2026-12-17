@@ -75,7 +75,8 @@ function storeLinks(app) {
   const links = [];
   if (app.stores.appStore) links.push(`<a class="store" href="${esc(app.stores.appStore)}">Download on the App Store</a>`);
   if (app.stores.play) links.push(`<a class="store" href="${esc(app.stores.play)}">Get it on Google Play</a>`);
-  return links.length ? `<p class="stores">${links.join(' ')}</p>` : '<p class="stores soon">Coming soon to the App Store and Google Play.</p>';
+  const soon = app.playOnly ? 'Coming soon to Google Play.' : 'Coming soon to the App Store and Google Play.';
+  return links.length ? `<p class="stores">${links.join(' ')}</p>` : `<p class="stores soon">${soon}</p>`;
 }
 
 function sample(item, index) {

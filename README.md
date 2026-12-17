@@ -1,6 +1,6 @@
 # Сайт приложений
 
-Статический сайт для GitHub Pages: страница каждого приложения (Security Lab: Android, iOS, Network; Core One Study; Core Two Study), примеры вопросов из бесплатной части и политики конфиденциальности, которые требуют магазины.
+Статический сайт для GitHub Pages: страница каждого приложения (Security Lab for Android, Security Lab: iOS и Network; Core One Study; Core Two Study), примеры вопросов из бесплатной части и политики конфиденциальности, которые требуют магазины.
 
 - Текст и цифры приложений: `content/apps.mjs`. Они должны совпадать с `docs/STORE_PACKET.md` и курсом в репозитории приложения.
 - Политики: `content/privacy/<app>.md`. Это копии `docs/PRIVACY_POLICY.md` из репозиториев приложений с поправками; правьте обе копии вместе.

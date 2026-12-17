@@ -1,8 +1,8 @@
-# Security Lab: Android Privacy Policy
+# Security Lab for Android Privacy Policy
 
 Effective date: {{EFFECTIVE_DATE}}. Publisher contact: {{CONTACT}}.
 
-Security Lab: Android stores your course activity on your device: lesson and quiz progress, practice results, streaks and your settings.
+Security Lab for Android stores your course activity on your device: lesson and quiz progress, practice results, streaks and your settings.
 The app uses this to keep your place and remember your preferences. The app has no account, no ads and no analytics, and it
 does not give the publisher a copy of your study activity. Your device may include app data in a backup according to its
 system settings.
