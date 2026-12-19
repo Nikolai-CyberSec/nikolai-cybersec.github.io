@@ -48,7 +48,7 @@ nav { gap:32px; font-size:15px }
   background:radial-gradient(#638ae646 .85px, transparent 1px) 50% 0 / 16px 16px;
   mask-image:linear-gradient(105deg,transparent 32%,black 80%,transparent) }
 .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:start; align-content:center }
-.hero .wrap { min-height:100svh; padding-block:116px 54px }
+.hero .wrap { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; min-height:100svh; padding-block:116px 54px }
 .split>* { min-width:0 }
 .intro,.overview { padding-right:clamp(24px,5vw,78px) }
 .eyebrow,.review-head,.file,dt { font:600 12px/1.4 var(--mono); letter-spacing:.065em; color:var(--blue) }
@@ -108,7 +108,7 @@ input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent)
 dl { display:flex; gap:12px; justify-content:space-between; padding:28px 0; margin:30px 0; border-block:1px solid var(--line) }
 dl div { display:flex; flex-direction:column-reverse }
 dt { font-size:12px; letter-spacing:.02em }
-dd { font-size:clamp(34px,3.4vw,52px); letter-spacing:-.05em; line-height:1.15; font-weight:600; margin-bottom:6px }
+dd { font-size:clamp(28px,2.6vw,36px); font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.15; font-weight:600; margin-bottom:6px }
 .text-link { margin-top:16px }
 .showcase { display:grid; justify-items:center; gap:22px; background:radial-gradient(ellipse,#3261da70 0%,transparent 70%) }
 .device { width:clamp(270px,24vw,350px); max-width:100%; border-radius:33px; box-shadow:0 28px 64px #050d225e,0 0 0 1px #bed0ff70; overflow:hidden; border:7px solid #101b31; background:#f4f6fc }
@@ -138,7 +138,7 @@ details[open]>summary:after { content:"−" }
 #access .wrap { padding-bottom:48px; display:grid; min-height:100svh; grid-template-rows:1fr auto }
 .close-body { align-items:start; padding-block:70px }
 .close-body h2 { margin-top:20px }
-.invitation,.store-graphic { width:100%; max-width:520px; height:auto }
+.invitation,.store-graphic { width:100%; height:auto }
 .bottom { display:flex; align-items:center; border-top:1px solid var(--line) }
 #access .close-body p { margin:18px 0 26px }
 #access .close-body p.fine { margin-bottom:0; max-width:52ch }
@@ -182,7 +182,7 @@ details[open]>summary:after { content:"−" }
   nav { gap:18px }
   .hero .wrap { padding-block:90px 34px }
   .close-body { padding-block:60px 40px }
-  .invitation { max-width:320px; justify-self:center }
+  .invitation,.store-graphic { max-width:320px; justify-self:center }
   .syllabus { margin-top:25px; max-width:320px }
   .syllabus div { margin-top:6px; font-size:14px }
   #course>.wrap,#faq>.wrap { padding-block:62px }
@@ -205,7 +205,7 @@ details[open]>summary:after { content:"−" }
   .hero .wrap { padding-block:75px 26px }
   dd { font-size:clamp(23px,6.65vw,28px) }
   h2 { font-size:clamp(25px,7.1vw,36px) }
-  .invitation { max-width:240px }
+  .invitation,.store-graphic { max-width:240px }
   .eyebrow { font-size:11px }
   h1 { font-size:clamp(27px,7.65vw,42px); line-height:1.05; margin-top:10px; max-width:80% }
   .diagram { width:24%; top:2px; overflow:hidden }
@@ -242,7 +242,8 @@ details[open]>summary:after { content:"−" }
 }
 @media(max-width:620px) and (max-height:750px) {
   header .wrap { height:51px }
-  .hero .wrap { padding-block:61px 16px; gap:13px }
+  .hero .wrap { padding-block:61px 16px }
+  .hero-text { gap:13px }
   .practice article p { font-size:15px; line-height:1.4 }
   .practice article p.case-title { margin:12px 0 8px }
   .editor { margin:12px 0; padding-bottom:10px }

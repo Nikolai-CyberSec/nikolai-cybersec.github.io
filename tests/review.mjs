@@ -1,14 +1,15 @@
 // Run after node build.mjs --brand. No external requests unless --live-qa is explicit.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 import { apps } from '../content/apps.mjs';
 import { destination, renderAndroid, exportBrand } from '../android/page.mjs';
+import { archiveBrand } from '../android/archive.mjs';
 
 const base = new URL('../dist/',import.meta.url);
 const template = readFileSync(new URL('index.html',base),'utf8');
@@ -33,6 +34,7 @@ try {
   const options = {release:true, sample:()=>'', policy:()=>''};
   process.env.ANDROID_ORIGIN = '';
   assert.throws(()=>exportBrand(staging,app,options),/ANDROID_ORIGIN/);
+  assert.throws(()=>archiveBrand(staging,app,options),/ANDROID_ORIGIN/);
   process.env.ANDROID_ORIGIN = 'https://brand.test';
   exportBrand(staging,app,options);
   const output = name => readFileSync(join(staging,'dist',name),'utf8');
@@ -40,6 +42,24 @@ try {
   assert(output('sitemap.xml').includes('https://brand.test/privacy/'));
   assert(output('robots.txt').includes('https://brand.test/sitemap.xml'));
   assert(!/data-token|posthog/i.test(output('privacy/index.html')));
+  // Both archives should contain exactly the fresh build, without stale or hidden files.
+  const dir = join(staging,'dist');
+  const expected = readdirSync(dir,{recursive:true,withFileTypes:true})
+    .filter(entry=>entry.isFile()).map(entry=>join(entry.parentPath,entry.name).slice(dir.length+1)).sort();
+  writeFileSync(join(dir,'media','stale.webp'),'stale');
+  writeFileSync(join(dir,'.env.local'),'dummy');
+  for (const release of [false,true]) {
+    archiveBrand(staging,app,{...options,release});
+    const archive = join(staging,'artifacts',release?'security-lab-release.zip':'security-lab-preview.zip');
+    const unzip = (...args)=>execFileSync('unzip',args,{encoding:'utf8'});
+    assert.deepEqual(unzip('-Z1',archive).trim().split('\n').sort(),expected);
+    const html = unzip('-p',archive,'index.html');
+    assert.equal(html.includes('rel="canonical" href="https://brand.test/"'),release);
+    if (!release) {
+      assert(!html.includes('data-token'));
+      assert(unzip('-p',archive,'robots.txt').includes('Disallow: /'));
+    }
+  }
 } finally {
   rmSync(staging,{ recursive:true,force:true });
   if (previousOrigin === undefined) delete process.env.ANDROID_ORIGIN;
@@ -148,11 +168,18 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<768,deviceScaleFactor:1});
     await send('Emulation.setEmulatedMedia',{features:[
       {name:'prefers-color-scheme',value:[320,375,820,1024].includes(width)?'dark':'light'},
-      {name:'prefers-reduced-motion',value:'reduce'}]});
+      {name:'prefers-reduced-motion',value:width<=820?'no-preference':'reduce'}]});
     const reverse = [360,820].includes(width);
     await send('Page.navigate',{url:'http://localhost/index.html?utm_source=qa&utm_medium=test&utm_campaign=qa&utm_content=discard-me&width='+width+(reverse?'#key':'')});
     for (let n=0;n<60 && !(await evaluate('document.documentElement?.dataset.ready==="true"'));n++) await wait(25);
     assert(await evaluate('document.documentElement.dataset.ready==="true"'));
+    assert(await evaluate('!document.querySelector(".stats[data-moment]")'), 'Unexpected counter effect');
+    if (width===1440) {
+      assert(await evaluate(`['#review', '.close-body > :last-child'].every(selector => {
+        const el = document.querySelector(selector);
+        return Math.abs(el.getBoundingClientRect().right - el.closest('.wrap').getBoundingClientRect().right) < 1;
+      })`), 'The review and footer art should reach the right grid edge');
+    }
     await viewportOk();
     assert.equal(await evaluate('events.length'),0);
     await shot(String(width));

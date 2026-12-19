@@ -4,3 +4,4 @@ node_modules/
 .env.local
 .taste-skill/
 dist/
+artifacts/security-lab-*.zip

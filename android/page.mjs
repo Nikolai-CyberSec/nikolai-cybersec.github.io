@@ -8,8 +8,8 @@ const invitation = 'mailto:' + address + '?subject=' + encodeURIComponent('Secur
   '&body=' + encodeURIComponent('Please let me know when the Android beta opens. I would like to try the free exercises.');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
-function deployment(brand, release) {
-  if (!brand) return {};
+function deployment({brand, release, preview}) {
+  if (!brand || (preview && !release)) return {};
   let local = {};
   try { local = parseEnv(read('../.env.local')); }
   catch (err) { if (err.code !== 'ENOENT') throw err; }
@@ -90,8 +90,9 @@ function screenshots() {
   <div class="screens" role="group" aria-label="App screenshots" hidden>${screens.map(([,label],i) => `<button type="button" aria-pressed="${!i}">${label}</button>`).join('')}</div>`;
 }
 
-export function renderAndroid(app, { brand = false, release = false, sample, policy }) {
-  const { origin, token, host } = deployment(brand, release);
+export function renderAndroid(app, options) {
+  const { sample, policy } = options;
+  const { origin, token, host } = deployment(options);
   const target = destination(app);
   const title = 'Security Lab for Android | Two free Kotlin code reviews';
   const description = 'Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.';
@@ -126,14 +127,14 @@ ${meta(title, description, '/', '')}
 <header class="nav"><div class="wrap"><a href="#review" class="skip">Skip to the code review</a><a href="#top" aria-label="Security Lab for Android home">${logo}</a>
 <nav aria-label="Page"><a href="#course">Course</a><a href="#faq">FAQ</a><a class="nav-action" href="#access">${target.kind === 'beta' ? 'Android beta' : 'Google Play'} <span aria-hidden="true">↗</span></a></nav></div></header>
 <main>
-<section class="hero" data-enter><div class="wrap split">
-  <div class="intro hero-text">
+<section class="hero" data-enter><div class="wrap"><div class="hero-text split">
+  <div class="intro">
     <div class="eyebrow"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6m10 0V7q0-3-3-3H8m2-2L8 4l2 2"/></svg> Free code review</div>
     <h1>Would you approve <span class="line2">this <span>Android PR?</span></span></h1>
     <p>Review two Kotlin changes. Make the call and see what each decision means for your users.</p>
     ${read('diagram.svg')}
   </div>
-  <div class="practice" id="review" tabindex="-1">
+  <div class="practice panel" id="review" tabindex="-1">
     <div class="review-head" hidden><span id="progress"></span><button type="button" id="switch">Case from the video <span aria-hidden="true">↗</span></button></div>
     ${reviewCases()}
     <div class="choices" role="group" aria-label="Your review decision" hidden>
@@ -148,13 +149,13 @@ ${meta(title, description, '/', '')}
     </div>
     ${token ? `<div id="measurement" hidden data-host="${host}" data-token="${token}"><label><input type="checkbox" id="consent" autocomplete="off">Share usage with PostHog for this visit</label><a href="#privacy">Details</a></div>` : ''}
   </div>
-</div></section>
+</div></div></section>
 <section id="course"><div class="wrap split">
   <div class="overview">
     <div class="eyebrow">Inside the Android app</div>
     <h2>Practice the decisions behind a release.</h2>
     <p>Follow a file through the Android sandbox, review a permission change or decide how to handle a shared key. Revisit the questions you missed, even offline.</p>
-    <dl data-moment="counter-rolls" data-moment-opts='{"duration":650}'>${app.facts.slice(0,3).map(f => {const [n,...label] = f.split(' ');return `<div><dt>${label.join(' ')}</dt><dd data-count>${n}</dd></div>`}).join('')}</dl>
+    <dl class="stats">${app.facts.slice(0,3).map(f => {const [n,...label] = f.split(' ');return `<div><dt>${label.join(' ')}</dt><dd data-count>${n}</dd></div>`}).join('')}</dl>
     <p>Start with three free modules and one new lesson a day. Buy the remaining ten once.</p>
     <a class="text-link" href="#modules">Explore the syllabus <span aria-hidden="true">↓</span></a>
   </div>
@@ -191,7 +192,13 @@ ${action(target)}</div>
 <script>${read('review.js')}</script>
 <script type="module">
 if (location.protocol !== 'file:' && matchMedia('(min-width: 881px) and (prefers-reduced-motion: no-preference)').matches) {
-  import('./assets/moments/moments.js').catch(() => {});
+  const stats = document.querySelector('.overview .stats');
+  stats.dataset.moment = 'counter-rolls';
+  stats.dataset.momentOpts = '{"duration":650}';
+  import('./assets/moments/moments.js').catch(() => {
+    delete stats.dataset.moment;
+    delete stats.dataset.momentOpts;
+  });
 }
 </script></body></html>`;
   const privacy = `<!doctype html><html lang="en"><head>${meta('Security Lab for Android | App privacy', 'How the Android app handles study progress, feedback and purchases.', '/privacy/', '../')}</head>

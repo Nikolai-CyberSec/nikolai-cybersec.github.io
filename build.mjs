@@ -1,6 +1,7 @@
 // Builds the static site into docs/ (served by GitHub Pages from the docs folder).
 // Usage: node build.mjs            build and check links; warn about fields the owner has not filled in
 //        node build.mjs --release  the same, but fail while any such field is empty
+//        node build.mjs --brand --archive [--release]  package a static site without publishing
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -166,6 +167,12 @@ const androidOptions = {
   sample, release,
   policy: contact => markdown(readFileSync(join(root, 'content/privacy/security-lab-android.md'), 'utf8'), contact)
 };
+if (process.argv.includes('--archive')) {
+  if (!process.argv.includes('--brand')) throw Error('Only the standalone --brand site can be archived.');
+  const { archiveBrand } = await import('./android/archive.mjs');
+  archiveBrand(root, android, androidOptions);
+  process.exit(0);
+}
 if (process.argv.includes('--brand')) {
   exportBrand(root, android, androidOptions);
   process.exit(0);
