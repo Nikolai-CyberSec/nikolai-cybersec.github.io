@@ -19,14 +19,16 @@ const artifacts = process.env.REVIEW_SCREENSHOTS;
 const hasMetrics = template.includes('data-token=');
 assert(!capture || hasMetrics, 'The local brand build has no public token.');
 assert(!/posthog|<script/i.test(privacy));
-assert(!/github\.io|internaltest|utm_email/.test(template + privacy));
+assert(!/github\.io|internaltest|utm_email|@gmail|mailto:|securitylab\.page/i.test(template + privacy));
+assert([template, privacy].every(html=>html.includes('hello@securitylabapps.com')));
+assert(!template.includes('TURNSTILE_SECRET'));
 assert(!/phc_/.test(readFileSync(new URL('../docs/security-lab-android/index.html',import.meta.url),'utf8')));
 const app = apps.find(app => app.playOnly);
 const storeApp = { ...app, stores:{ play:'https://play.google.com/store/apps/details?id=example.product' } };
 assert.throws(()=>destination({stores:{play:'https://play.google.com/apps/internaltest/123'}}));
-const published = renderAndroid(storeApp, {sample:()=>'',policy:()=>''}).html;
+const published = renderAndroid(storeApp, {brand:true, preview:true, sample:()=>'',policy:()=>''}).html;
 assert.equal(published.match(/data-destination="store"/g)?.length,2);
-assert(!published.includes('mailto:') && !published.includes('Android beta'));
+assert(!published.includes('mailto:') && !published.includes('Android beta') && !published.includes('<form'));
 // Standalone publishing must never silently derive a personal URL.
 const staging = mkdtempSync(join(tmpdir(),'android-brand-'));
 const previousOrigin = process.env.ANDROID_ORIGIN;
@@ -35,12 +37,17 @@ try {
   process.env.ANDROID_ORIGIN = '';
   assert.throws(()=>exportBrand(staging,app,options),/ANDROID_ORIGIN/);
   assert.throws(()=>archiveBrand(staging,app,options),/ANDROID_ORIGIN/);
-  process.env.ANDROID_ORIGIN = 'https://brand.test';
+  process.env.ANDROID_ORIGIN = 'https://securitylab.page';
+  assert.throws(()=>archiveBrand(staging,app,options),/ANDROID_ORIGIN/);
+  process.env.ANDROID_ORIGIN = 'https://securitylabapps.com';
   exportBrand(staging,app,options);
   const output = name => readFileSync(join(staging,'dist',name),'utf8');
-  assert(output('index.html').includes('rel="canonical" href="https://brand.test/"'));
-  assert(output('sitemap.xml').includes('https://brand.test/privacy/'));
-  assert(output('robots.txt').includes('https://brand.test/sitemap.xml'));
+  assert(output('index.html').includes('rel="canonical" href="https://securitylabapps.com/"'));
+  assert(output('sitemap.xml').includes('https://securitylabapps.com/privacy/'));
+  assert(output('index.html').includes('property="og:image" content="https://securitylabapps.com/media/share.png"'));
+  assert(output('index.html').includes('name="twitter:card" content="summary_large_image"'));
+  assert(output('privacy/index.html').includes('rel="canonical" href="https://securitylabapps.com/privacy/"'));
+  assert(output('robots.txt').includes('https://securitylabapps.com/sitemap.xml'));
   assert(!/data-token|posthog/i.test(output('privacy/index.html')));
   // Both archives should contain exactly the fresh build, without stale or hidden files.
   const dir = join(staging,'dist');
@@ -52,9 +59,11 @@ try {
     archiveBrand(staging,app,{...options,release});
     const archive = join(staging,'artifacts',release?'security-lab-release.zip':'security-lab-preview.zip');
     const unzip = (...args)=>execFileSync('unzip',args,{encoding:'utf8'});
-    assert.deepEqual(unzip('-Z1',archive).trim().split('\n').sort(),expected);
-    const html = unzip('-p',archive,'index.html');
-    assert.equal(html.includes('rel="canonical" href="https://brand.test/"'),release);
+    const entries = release ? [...expected.map(name=>'dist/'+name), 'functions/api/beta.js', 'migrations/0001_beta.sql'].sort() : expected;
+    assert.deepEqual(unzip('-Z1',archive).trim().split('\n').sort(),entries);
+    const html = unzip('-p',archive,release?'dist/index.html':'index.html');
+    assert.equal(html.includes('property="og:url" content="https://securitylabapps.com/"'),release);
+    assert.equal(html.includes('rel="canonical" href="https://securitylabapps.com/"'),release);
     if (!release) {
       assert(!html.includes('data-token'));
       assert(unzip('-p',archive,'robots.txt').includes('Disallow: /'));
@@ -76,6 +85,17 @@ const child = spawn(bin, ['--headless=new','--remote-debugging-pipe','--no-first
 let id = 0, sessionId, buffer = '';
 const awaiting = new Map();
 const errors = [];
+let configs, submissions, failWrite, widgetLoads;
+const mockWidget = `
+  window.turnstile = {
+    render(container, opts) {
+      if (!container || opts.sitekey !== "public-test" || opts.action !== "android_beta") window.allSafe = false;
+      setTimeout(() => window.rejectChallenge ? opts["error-callback"]() : opts.callback("test-proof"), 25);
+      return "mock-widget";
+    },
+    remove(id) { if (id !== "mock-widget") window.allSafe = false; }
+  };
+`;
 function send(method,params={}) {
   return new Promise((resolve,reject)=>{
     const req = {id:++id,method,params,sessionId};
@@ -100,11 +120,29 @@ child.stdio[4].on('data',chunk=>{
     } else if (msg.method==='Fetch.requestPaused') {
       const {requestId,request} = msg.params;
       const url = new URL(request.url);
-      // Fulfill only the local static files, without a web server.
-      if (url.origin==='http://localhost' && /^\/(index\.html|media\/[\w-]+\.webp)$/.test(url.pathname)) {
-        const mime=url.pathname.endsWith('webp')?'image/webp':'text/html; charset=utf-8';
-        send('Fetch.fulfillRequest',{requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:mime}],
-          body:readFileSync(new URL(url.pathname.slice(1),base)).toString('base64')});
+      // Exercise real browser fetch semantics without sending a request off the machine.
+      const fulfill = (body, mime, status=200) => send('Fetch.fulfillRequest', {
+        requestId, responseCode:status, responseHeaders:[{name:'Content-Type',value:mime}],
+        body:Buffer.from(body).toString('base64')
+      });
+      if (url.origin==='http://localhost' && /^\/(index\.html|media\/[\w-]+\.webp|assets\/beta\.js)$/.test(url.pathname)) {
+        const mime=url.pathname.endsWith('webp')?'image/webp':url.pathname.endsWith('js')?'text/javascript':'text/html; charset=utf-8';
+        fulfill(readFileSync(new URL(url.pathname.slice(1),base)),mime);
+      } else if (url.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit') {
+        widgetLoads++;
+        fulfill(mockWidget,'text/javascript');
+      } else if (url.href==='http://localhost/api/beta' && request.method==='GET') {
+        configs++;
+        fulfill('{"sitekey":"public-test"}','application/json');
+      } else if (url.href==='http://localhost/api/beta' && request.method==='POST') {
+        submissions++;
+        const headers = new Headers(request.headers);
+        if (headers.get('origin') !== url.origin || headers.get('content-type') !== 'application/json' ||
+            headers.has('cookie') || request.postData !== JSON.stringify({email:'tester@example.test',token:'test-proof'})) {
+          errors.push('Unexpected beta request headers or fields');
+        }
+        if (failWrite) fulfill('{"error":"unavailable"}','application/json',503);
+        else fulfill('{"accepted":true}','application/json');
       } else if (capture && url.href==='https://us.i.posthog.com/i/v0/e/') {
         send('Fetch.continueRequest',{requestId});
       } else {
@@ -126,6 +164,13 @@ async function shot(name) {
   const {data} = await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(join(artifacts,name+'.png'),Buffer.from(data,'base64'));
 }
+async function until(condition) {
+  for (let i=0;i<100;i++) {
+    if (await evaluate(condition)) return;
+    await wait(20);
+  }
+  assert.fail('Timed out waiting for ' + condition);
+}
 const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
 const sizes = capture ? [390] : [320,360,375,390,430,620,768,820,881,1024,1440];
 const viewportOk = async () => {
@@ -145,10 +190,14 @@ try {
     if (location.search.includes('width=620')) Object.defineProperty(navigator,'doNotTrack',{ value:'1' });
     const originalFetch = window.fetch;
     window.fetch = async (url,opts) => {
+      if (url==='/api/beta') {
+        if (opts.credentials!=='omit' || opts.referrerPolicy!=='origin') window.allSafe = false;
+        return originalFetch(url,opts);
+      }
       const {event,properties}=JSON.parse(opts.body);
       if (url !== 'https://us.i.posthog.com/i/v0/e/' || opts.referrerPolicy !== 'no-referrer' ||
           opts.credentials !== 'omit' || properties.environment !== 'qa' ||
-          JSON.stringify(properties).includes('discard-me') || properties.$process_person_profile!==false ||
+          opts.body.includes('discard-me') || opts.body.includes('tester@') || opts.body.includes('test-proof') || properties.$process_person_profile!==false ||
           properties.$geoip_disable!==true || properties.utm_source!=='qa' ||
           Object.keys(properties).some(k=>!['$process_person_profile','$geoip_disable','product','surface','case_id',
             'environment','completed_count','placement','utm_source','utm_medium','utm_campaign'].includes(k))) {
@@ -164,6 +213,8 @@ try {
     document.addEventListener('click',e=>{if(e.target.closest('a[data-destination]'))e.preventDefault()});
   `});
   for (const width of sizes) {
+    configs = submissions = widgetLoads = 0;
+    failWrite = width===390;
     const height = width===320 ? 680 : width===390 ? 844 : width===1440 ? 900 : width===1024 ? 768 : 920;
     await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<768,deviceScaleFactor:1});
     await send('Emulation.setEmulatedMedia',{features:[
@@ -174,6 +225,9 @@ try {
     for (let n=0;n<60 && !(await evaluate('document.documentElement?.dataset.ready==="true"'));n++) await wait(25);
     assert(await evaluate('document.documentElement.dataset.ready==="true"'));
     assert(await evaluate('!document.querySelector(".stats[data-moment]")'), 'Unexpected counter effect');
+    if ([390,1440].includes(width)) {
+      assert(await evaluate('document.querySelector(".choices").getBoundingClientRect().bottom<=innerHeight'), 'Choices below the fold');
+    }
     if (width===1440) {
       assert(await evaluate(`['#review', '.close-body > :last-child'].every(selector => {
         const el = document.querySelector(selector);
@@ -206,10 +260,48 @@ try {
     if (width===390) await shot('answer');
     await click('#next');
     await click(reverse?'[data-choice=approve]':'[data-choice=change]');
-    assert(await evaluate('!document.querySelector(".finish").hidden && document.querySelector(".finish .primary").protocol==="mailto:"'));
+    assert(await evaluate('!document.querySelector(".finish").hidden && document.querySelectorAll("form.beta").length===2'));
+    assert(await evaluate('!document.querySelector("#review #measurement") && !document.querySelector("#measurement:not(footer *)")'));
     await viewportOk();
     if ([320,390,1440].includes(width)) await shot(width+'-finish');
-    await click('.finish .primary');
+    const active = [360,820].includes(width) ? '.close-body' : '.finish';
+    const field = active+' input[type=email]';
+    const submit = active+' .primary';
+    await evaluate(`document.querySelector("${field}").value = "invalid"`);
+    await click(submit);
+    assert.equal(configs + submissions + widgetLoads, 0);
+    await evaluate(`document.querySelector("${field}").value = "tester@example.test"`);
+    const attempt = async () => {
+      await evaluate(`{ const activeForm = document.querySelector("${active} form");
+        activeForm.requestSubmit();
+        activeForm.requestSubmit(); }`);
+      assert(await evaluate('document.querySelectorAll(".beta button:disabled").length===2 && document.querySelector("#again").disabled'));
+      await until('!document.querySelector("#again").disabled');
+      assert(await evaluate('!document.querySelector(".beta button:disabled,.beta input[readonly]")'));
+    };
+    if (width===320) await evaluate('window.rejectChallenge = true');
+    await attempt();
+    if (failWrite || width===320) {
+      assert.equal(submissions,failWrite?1:0);
+      assert(await evaluate('!document.querySelector(".joined") && !events.includes("beta_submitted")'));
+      assert(await evaluate('document.querySelector(".finish .beta-status").textContent.includes("try again")'));
+      assert(await evaluate('document.querySelector(".finish input").value==="tester@example.test"'));
+      if (artifacts) await shot(width+'-error');
+      if (!capture) {
+        failWrite = false;
+        await evaluate('window.rejectChallenge = false');
+        await attempt();
+      }
+    }
+    if (!capture) {
+      assert.equal(submissions,width===390?2:1);
+      assert.equal(configs,[320,390].includes(width)?2:1);
+      assert.equal(widgetLoads,1);
+      assert(await evaluate('document.querySelectorAll(".beta.joined .beta-fields[hidden]").length===2'));
+      assert(await evaluate('[...document.querySelectorAll(".beta input")].every(e=>!e.value)'));
+      await viewportOk();
+      if ([320,390,1440].includes(width)) await shot(width+'-joined');
+    }
     if (capture) {
       for(let i=0;i<100 && (await evaluate('results.length'))<6;i++) await wait(100);
       console.log('QA PostHog responses',await evaluate('results'));
@@ -217,13 +309,14 @@ try {
     }
     if (allowed) {
       const events = await evaluate('events');
-      assert.equal(events.length,6);
+      assert.equal(events.length,capture?6:7);
+      if (!capture) assert.equal(events.at(-1),'beta_submitted');
       for (const k of ['review_visit','case_start:pdf','case_completed:pdf','case_start:key','case_completed:key','beta_click']) assert(events.includes(k),k);
       await click('#consent');
     }
     await click('#again');
     await click('[data-choice=approve]');
-    assert.equal(await evaluate('events.length'),allowed?6:0);
+    assert.equal(await evaluate('events.length'),allowed?(capture?6:7):0);
     await click('.screens button:last-child');
     assert(await evaluate('document.querySelector(".device img:last-child").hidden===false'));
     await click('.text-link');

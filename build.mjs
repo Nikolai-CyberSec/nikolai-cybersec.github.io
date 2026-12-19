@@ -1,7 +1,7 @@
 // Builds the static site into docs/ (served by GitHub Pages from the docs folder).
 // Usage: node build.mjs            build and check links; warn about fields the owner has not filled in
 //        node build.mjs --release  the same, but fail while any such field is empty
-//        node build.mjs --brand --archive [--release]  package a static site without publishing
+//        node build.mjs --brand --archive [--release]  package a preview or Pages release without publishing
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

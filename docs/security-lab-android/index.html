@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f8fe" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0e1424" media="(prefers-color-scheme:dark)">
 <title>Security Lab for Android | Two free Kotlin code reviews</title>
 <meta name="description" content="Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.">
 <meta property="og:type" content="website">
@@ -110,11 +112,24 @@ code em { color:#ffdb94; font-style:normal }
 .fine { margin-top:12px }
 .fallback { display:inline-block; vertical-align:top; max-width:100% }
 .fallback summary,#again { color:var(--blue) }
-#again { float:right }
-#measurement { clear:both; font-size:13px; gap:12px; color:var(--muted); margin:12px 0 -12px }
+#again { margin-top:6px }
+#measurement { clear:both; font-size:13px; gap:12px; color:var(--muted); margin:0 0 12px; justify-content:flex-start }
 #measurement label { display:flex; align-items:center; gap:9px; line-height:1.35; min-height:44px }
-input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent) }
+#consent { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent) }
 #measurement a { display:flex; align-items:center; height:44px }
+.beta { max-width:510px; container-type:inline-size }
+.beta label { display:block; margin-bottom:7px; font-size:14px; font-weight:600 }
+.beta-row { display:flex; gap:10px }
+.beta-row input { width:100%; min-width:0; min-height:52px; border:1px solid var(--outline); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:16px; padding:12px 15px }
+.beta-row input::placeholder { color:var(--muted) }
+.beta-row button { flex:none; white-space:nowrap }
+.practice .beta-row button { width:auto }
+.beta button:disabled,#again:disabled { opacity:.72; cursor:wait; transform:none }
+.beta-status:not(:empty) { margin-top:12px; font-size:15px; line-height:1.45; color:var(--muted) }
+.joined .beta-status { padding:14px 16px; font-weight:600; border-left:3px solid currentColor; background:var(--card); color:var(--good) }
+.beta .fine { color:var(--muted) }
+.beta .fine a { display:inline; min-height:0 }
+@container (max-width:410px) { .beta-row { flex-direction:column } }
 #course { background:var(--navy); color:#f5f8ff; --muted:#c4d2ef; --blue:#a7c6ff; --line:#b1c5ff3d }
 #course>.wrap,#faq>.wrap { padding-block:clamp(60px,7vw,110px); min-height:100svh }
 .overview h2,#faq h2 { margin:20px 0 24px }
@@ -340,10 +355,9 @@ details[open]>summary:after { content:"−" }
       <strong>Both reviews complete</strong>
       <a class="primary" data-destination="beta" href="mailto:nicklabsecurity@gmail.com?subject=Security%20Lab%20for%20Android%20beta%20request&amp;body=Please%20let%20me%20know%20when%20the%20Android%20beta%20opens.%20I%20would%20like%20to%20try%20the%20free%20exercises.">Request a beta invite <span aria-hidden="true">↗</span></a>
     <p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
-    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Android beta request”.</p></details>
+    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Security Lab for Android beta request”.</p></details>
       <button id="again" type="button">Review again</button>
     </div>
-
   </div>
 </div></div></section>
 <section id="course"><div class="wrap split">
@@ -400,18 +414,19 @@ details[open]>summary:after { content:"−" }
     <details><summary>Is it free?</summary><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p></details><details><summary>Do I need an account?</summary><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p></details><details><summary>Does it work offline?</summary><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p></details><details><summary>Who is it for?</summary><p>Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing.</p></details><details><summary>Is it affiliated with the platform vendor?</summary><p>No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p></details>
     <details id="privacy"><summary>How does this website use data?</summary>
     <p>This version of the page sends no analytics.</p>
-    <p>Sending a beta request shares your address and message with Security Lab for a reply. You can request deletion by email. The Android app has no analytics.</p>
+    <p>Sending a beta request shares your address and message with Security Lab for a reply. You can request deletion by email.</p>
+    <p>The Android app has no analytics.</p>
     <a href="privacy/index.html">App privacy policy ↗</a></details>
   </div>
 </div></section>
 </main>
 <footer class="closing" id="access"><div class="wrap">
   <div class="split close-body">
-  <div><div class="eyebrow">Security Lab for Android</div><h2>Request Android beta access</h2>
-<p>Testing hasn’t opened yet. Request an invitation to try three exercises over two weeks.</p>
+  <div><div class="eyebrow">Security Lab for Android</div><h2>Join the Android beta</h2>
+<p>The first three modules are free. Join the waiting list to try three short reviews over two weeks when testing opens.</p>
 <a class="primary" data-destination="beta" href="mailto:nicklabsecurity@gmail.com?subject=Security%20Lab%20for%20Android%20beta%20request&amp;body=Please%20let%20me%20know%20when%20the%20Android%20beta%20opens.%20I%20would%20like%20to%20try%20the%20free%20exercises.">Request a beta invite <span aria-hidden="true">↗</span></a>
     <p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
-    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Android beta request”.</p></details></div>
+    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Security Lab for Android beta request”.</p></details></div>
   <svg class="invitation" viewBox="0 0 520 398" fill="none" aria-hidden="true">
   <defs>
     <linearGradient id="letter" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cddbff"/></linearGradient>
@@ -432,7 +447,9 @@ details[open]>summary:after { content:"−" }
   <path d="m105 331 139-92q16-11 32 0l139 92" stroke="#94baff" stroke-width="2"/>
 </svg>
   </div>
-  <div class="bottom"><a href="#top"><span class="logo"><img loading="lazy" src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span></a><p>Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></footer>
+  <div class="legal">
+
+  <div class="bottom"><a href="#top"><span class="logo"><img loading="lazy" src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span></a><p>Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></div></footer>
 <script>(() => {
   const byId = id => document.getElementById(id);
   const cases = [byId('pdf'), byId('key')];
@@ -542,6 +559,53 @@ details[open]>summary:after { content:"−" }
     });
   });
   screens.hidden = false;
+
+  const forms = [...document.querySelectorAll('form.beta')];
+  let submitting = false;
+  for (const form of forms) {
+    const status = form.querySelector('.beta-status');
+    form.querySelector('button').disabled = false;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (submitting || form.classList.contains('joined')) return;
+      if (location.protocol === 'file:') {
+        status.textContent = 'Local preview only. Your address was not sent.';
+        return;
+      }
+      submitting = true;
+      const placement = form.dataset.placement;
+      for (const other of forms) {
+        other.querySelector('button').disabled = true;
+        other.elements.email.readOnly = true;
+        other.querySelector('.beta-status').textContent = '';
+      }
+      byId('again').disabled = true;
+      status.textContent = 'Preparing your request…';
+      track('beta_click', null, placement);
+      try {
+        const { join } = await import('./assets/beta.js');
+        await join(form, status);
+        for (const other of forms) {
+          other.reset();
+          other.classList.add('joined');
+          other.querySelector('.beta-fields').hidden = true;
+          other.querySelector('.beta-status').textContent = 'You’re on the list. We’ll email you when testing opens.';
+        }
+        track('beta_submitted', null, placement);
+      } catch (error) {
+        status.textContent = error.message === 'email' ? 'Check the email address and try again.'
+          : ['verification', 'widget'].includes(error.message) ? 'Spam check failed. Please try again.'
+          : 'We couldn’t confirm your request. Please try again.';
+      } finally {
+        submitting = false;
+        byId('again').disabled = false;
+        for (const other of forms) {
+          other.querySelector('button').disabled = false;
+          other.elements.email.readOnly = false;
+        }
+      }
+    };
+  }
 
   const openSection = () => {
     const section = byId(location.hash.slice(1));

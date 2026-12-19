@@ -97,11 +97,24 @@ code em { color:#ffdb94; font-style:normal }
 .fine { margin-top:12px }
 .fallback { display:inline-block; vertical-align:top; max-width:100% }
 .fallback summary,#again { color:var(--blue) }
-#again { float:right }
-#measurement { clear:both; font-size:13px; gap:12px; color:var(--muted); margin:12px 0 -12px }
+#again { margin-top:6px }
+#measurement { clear:both; font-size:13px; gap:12px; color:var(--muted); margin:0 0 12px; justify-content:flex-start }
 #measurement label { display:flex; align-items:center; gap:9px; line-height:1.35; min-height:44px }
-input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent) }
+#consent { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent) }
 #measurement a { display:flex; align-items:center; height:44px }
+.beta { max-width:510px; container-type:inline-size }
+.beta label { display:block; margin-bottom:7px; font-size:14px; font-weight:600 }
+.beta-row { display:flex; gap:10px }
+.beta-row input { width:100%; min-width:0; min-height:52px; border:1px solid var(--outline); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:16px; padding:12px 15px }
+.beta-row input::placeholder { color:var(--muted) }
+.beta-row button { flex:none; white-space:nowrap }
+.practice .beta-row button { width:auto }
+.beta button:disabled,#again:disabled { opacity:.72; cursor:wait; transform:none }
+.beta-status:not(:empty) { margin-top:12px; font-size:15px; line-height:1.45; color:var(--muted) }
+.joined .beta-status { padding:14px 16px; font-weight:600; border-left:3px solid currentColor; background:var(--card); color:var(--good) }
+.beta .fine { color:var(--muted) }
+.beta .fine a { display:inline; min-height:0 }
+@container (max-width:410px) { .beta-row { flex-direction:column } }
 #course { background:var(--navy); color:#f5f8ff; --muted:#c4d2ef; --blue:#a7c6ff; --line:#b1c5ff3d }
 #course>.wrap,#faq>.wrap { padding-block:clamp(60px,7vw,110px); min-height:100svh }
 .overview h2,#faq h2 { margin:20px 0 24px }

@@ -4,7 +4,9 @@ import { parseEnv } from 'node:util';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 const address = 'nicklabsecurity@gmail.com';
-const invitation = 'mailto:' + address + '?subject=' + encodeURIComponent('Security Lab for Android beta request') +
+const brandAddress = 'hello@securitylabapps.com';
+const subject = 'Security Lab for Android beta request';
+const invitation = 'mailto:' + address + '?subject=' + encodeURIComponent(subject) +
   '&body=' + encodeURIComponent('Please let me know when the Android beta opens. I would like to try the free exercises.');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -17,15 +19,15 @@ function deployment({brand, release, preview}) {
   if (origin && (new URL(origin).origin !== origin || !origin.startsWith('https://'))) {
     throw Error('ANDROID_ORIGIN must be a bare HTTPS origin without a trailing slash.');
   }
-  if (release && !origin) throw Error('Set ANDROID_ORIGIN to the approved brand origin before release.');
+  if (release && origin !== 'https://securitylabapps.com') throw Error('Set ANDROID_ORIGIN to https://securitylabapps.com before release.');
   if (token || host) {
     if (!/^phc_[a-zA-Z0-9_-]+$/.test(token) || host !== 'https://us.i.posthog.com') {
       throw Error('Use a public PostHog US project token and ingestion host together.');
     }
-    return { origin, token, host };
+    return { origin: release ? origin : undefined, token, host };
   }
   console.warn('Brand build without PostHog. Set POSTHOG_PUBLIC_TOKEN and POSTHOG_HOST to enable opt-in metrics.');
-  return { origin };
+  return { origin: release ? origin : undefined };
 }
 
 export function destination(app) {
@@ -37,10 +39,26 @@ export function destination(app) {
   return { kind: 'store', label: 'Get it on Google Play', url: store.href };
 }
 
-function action({ kind, label, url }) {
+function action({ kind, label, url }, placement, brand) {
+  if (kind === 'beta' && brand) {
+    return `<form class="beta" data-placement="${placement}" action="/api/beta" method="post" aria-label="Join the Android beta">
+      <div class="beta-fields">
+        <label for="email-${placement}">Email address</label>
+        <div class="beta-row">
+          <input id="email-${placement}" type="email" name="email" autocomplete="email" inputmode="email"
+            autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="info-${placement}">
+          <button type="submit" class="primary" disabled>Join beta <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="challenge"></div>
+        <div class="fine" id="info-${placement}">We’ll email you when Android testing opens. <a href="#privacy">Privacy</a></div>
+        <noscript>Enable JavaScript to join the waiting list.</noscript>
+      </div>
+      <div class="beta-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </form>`;
+  }
   return `<a class="primary" data-destination="${kind}" href="${esc(url)}">${label} <span aria-hidden="true">↗</span></a>
     ${kind === 'beta' ? `<p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
-    <details class="fallback"><summary>No email app?</summary><p>Email <strong>${address}</strong> with the subject “Android beta request”.</p></details>` : ''}`;
+    <details class="fallback"><summary>No email app?</summary><p>Email <strong>${address}</strong> with the subject “${subject}”.</p></details>` : ''}`;
 }
 
 const logo = `<span class="logo"><img src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span>`;
@@ -91,9 +109,10 @@ function screenshots() {
 }
 
 export function renderAndroid(app, options) {
-  const { sample, policy } = options;
+  const { sample, policy, brand } = options;
   const { origin, token, host } = deployment(options);
   const target = destination(app);
+  const waitlist = brand && target.kind === 'beta';
   const title = 'Security Lab for Android | Two free Kotlin code reviews';
   const description = 'Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.';
   const faq = app.faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
@@ -106,6 +125,8 @@ export function renderAndroid(app, options) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f8fe" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0e1424" media="(prefers-color-scheme:dark)">
 <title>${heading}</title>
 <meta name="description" content="${text}">
 <meta property="og:type" content="website">
@@ -114,6 +135,7 @@ export function renderAndroid(app, options) {
 ${origin ? `<link rel="canonical" href="${origin}${path}">
 <meta property="og:url" content="${origin}${path}">
 <meta property="og:image" content="${origin}/media/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:alt" content="Security Lab for Android code review practice">` : ''}
 <link rel="icon" href="${prefix}media/mark.webp" type="image/webp">
 <style>${read('style.css')}</style>`;
@@ -143,11 +165,10 @@ ${meta(title, description, '/', '')}
     </div>
     <div class="follow" hidden><button id="next" class="primary" type="button">Next review <span aria-hidden="true">→</span></button></div>
     <div class="finish" hidden>
-      <strong>Both reviews complete</strong>
-      ${action(target)}
+      <strong>${waitlist ? 'Both reviews complete. Want to try the app?' : 'Both reviews complete'}</strong>
+      ${action(target, 'after_reviews', brand)}
       <button id="again" type="button">Review again</button>
     </div>
-    ${token ? `<div id="measurement" hidden data-host="${host}" data-token="${token}"><label><input type="checkbox" id="consent" autocomplete="off">Share usage with PostHog for this visit</label><a href="#privacy">Details</a></div>` : ''}
   </div>
 </div></div></section>
 <section id="course"><div class="wrap split">
@@ -175,20 +196,23 @@ ${meta(title, description, '/', '')}
     <details><summary>Try three more quiz questions</summary>${app.samples.map(sample).join('')}</details>
     ${faq}
     <details id="privacy"><summary>How does this website use data?</summary>
-    <p>${token ? 'Optional web analytics are off by default. If you opt in, this page sends visits, review starts and completions, and beta or store clicks to PostHog in the US. It sends a random page ID, case name, step and recognized campaign tags. Your browser also sends network information such as your IP address. No answers, email, full URLs, cookies, user profiles or session recordings. Uncheck the box to stop. Reloading resets your choice.' : 'This version of the page sends no analytics.'}</p>
-    <p>Sending a beta request shares your address and message with Security Lab for a reply. You can request deletion by email. The Android app has no analytics.</p>
+    <p>${token ? 'Optional web analytics are off by default. If you opt in, this page sends visits, review starts and completions, and beta submission attempts, accepted requests or store clicks to PostHog in the US. It sends a random page ID, case name, step and recognized campaign tags. Your browser also sends network information such as your IP address. No answers, email, full URLs, cookies, user profiles or session recordings. Uncheck the box to stop. Reloading resets your choice.' : 'This version of the page sends no analytics.'}</p>
+    ${waitlist ? `<p>When you join, Cloudflare Turnstile checks your browser for spam. Security Lab stores your email and signup date in Cloudflare D1 to invite you to the Android test. We don’t send your email to PostHog. For deletion, contact ${brandAddress}.</p>` : target.kind === 'beta' ? '<p>Sending a beta request shares your address and message with Security Lab for a reply. You can request deletion by email.</p>' : ''}
+    <p>The Android app has no analytics.</p>
     <a href="privacy/index.html">App privacy policy ↗</a></details>
   </div>
 </div></section>
 </main>
 <footer class="closing" id="access"><div class="wrap">
   <div class="split close-body">
-  <div><div class="eyebrow">Security Lab for Android</div><h2>${target.kind === 'beta' ? 'Request Android beta access' : 'Continue on Android'}</h2>
-<p>${target.kind === 'beta' ? 'Testing hasn’t opened yet. Request an invitation to try three exercises over two weeks.' : 'Start with three free modules on Google Play.'}</p>
-${action(target)}</div>
+  <div><div class="eyebrow">Security Lab for Android</div><h2>${target.kind === 'beta' ? 'Join the Android beta' : 'Continue on Android'}</h2>
+<p>${target.kind === 'beta' ? 'The first three modules are free. Join the waiting list to try three short reviews over two weeks when testing opens.' : 'Start with three free modules on Google Play.'}</p>
+${action(target, 'footer', brand)}</div>
   ${target.kind === 'beta' ? read('invitation.svg') : '<img class="store-graphic" alt="Practice code review with Security Lab" loading="lazy" src="media/share.png" width="1024" height="500">'}
   </div>
-  <div class="bottom"><a href="#top">${logo.replace('<img ', '<img loading="lazy" ')}</a><p>${app.trademark}</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></footer>
+  <div class="legal">
+  ${token ? `<div id="measurement" hidden data-host="${host}" data-token="${token}"><label><input type="checkbox" id="consent" autocomplete="off">Share website usage for this visit</label><a href="#privacy">Details</a></div>` : ''}
+  <div class="bottom"><a href="#top">${logo.replace('<img ', '<img loading="lazy" ')}</a><p>${app.trademark}</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></div></footer>
 <script>${read('review.js')}</script>
 <script type="module">
 if (location.protocol !== 'file:' && matchMedia('(min-width: 881px) and (prefers-reduced-motion: no-preference)').matches) {
@@ -202,12 +226,12 @@ if (location.protocol !== 'file:' && matchMedia('(min-width: 881px) and (prefers
 }
 </script></body></html>`;
   const privacy = `<!doctype html><html lang="en"><head>${meta('Security Lab for Android | App privacy', 'How the Android app handles study progress, feedback and purchases.', '/privacy/', '../')}</head>
-<body><main class="policy"><a href="../index.html">← Security Lab for Android</a><h1>App privacy policy</h1>${policy(address)}</main></body></html>`;
+<body><main class="policy"><a href="../index.html">← Security Lab for Android</a><h1>App privacy policy</h1>${policy(brand ? brandAddress : address)}</main></body></html>`;
   return { html: html.replace(/[ \t]+$/gm, ''), privacy, origin };
 }
 
-export function assets(dir) {
-  cpSync(new URL('assets/', import.meta.url), join(dir,'assets'), { recursive:true });
+export function assets(dir, brand = false) {
+  cpSync(new URL('assets/', import.meta.url), join(dir,'assets'), { recursive:true, filter: path => brand || !path.endsWith('/beta.js') });
   cpSync(new URL('media/', import.meta.url), join(dir,'media'), { recursive:true });
 }
 
@@ -217,7 +241,7 @@ export function exportBrand(root, app, options) {
   mkdirSync(join(dir, 'privacy'), { recursive:true });
   writeFileSync(join(dir,'index.html'), html);
   writeFileSync(join(dir,'privacy/index.html'), privacy);
-  assets(dir);
+  assets(dir, true);
   const urls = origin ? ['/', '/privacy/'].map(path => `<url><loc>${origin}${path}</loc></url>`).join('') : '';
   writeFileSync(join(dir,'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
   writeFileSync(join(dir,'robots.txt'), origin ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
