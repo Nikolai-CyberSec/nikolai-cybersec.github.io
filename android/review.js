@@ -31,7 +31,7 @@
       utm_source: ['youtube','instagram','tiktok','reddit','google','threads','x','bluesky','qa'],
       utm_medium: ['organic_social','organic','shorts','reels','profile','social','video','test'],
       utm_campaign: ['security-lab-first-wave','android-review','qa'],
-      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','qa'],
+      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','hook-a-silent','hook-b-silent','full-silent','qa'],
     };
     for (const [key, values] of Object.entries(allowed)) {
       if (values.includes(tags.get(key))) fields[key] = tags.get(key);

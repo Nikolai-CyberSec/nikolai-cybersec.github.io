@@ -140,8 +140,8 @@ dt { font-size:12px; letter-spacing:.02em }
 dd { font-size:clamp(28px,2.6vw,36px); font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.15; font-weight:600; margin-bottom:6px }
 .text-link { margin-top:16px }
 .showcase { display:grid; justify-items:center; gap:22px; background:radial-gradient(ellipse,#3261da70 0%,transparent 70%) }
-.device { width:clamp(270px,24vw,350px); max-width:100%; border-radius:33px; box-shadow:0 28px 64px #050d225e,0 0 0 1px #bed0ff70; overflow:hidden; border:7px solid #101b31; background:#f4f6fc }
-.device img { display:block; width:100%; height:auto }
+.device { aspect-ratio:550 / 978; width:clamp(270px,24vw,350px); max-width:100%; border-radius:33px; box-shadow:0 28px 64px #050d225e,0 0 0 1px #bed0ff70; overflow:hidden; border:7px solid #101b31; background:#f4f6fc }
+.device img { display:block; width:100%; height:100%; object-fit:contain }
 .screens { flex-wrap:wrap; justify-content:center; gap:2px; border:1px solid var(--line); padding:4px; border-radius:16px }
 .screens button { padding:0 16px; border-radius:11px; font-size:14px; color:#cad7f4 }
 .screens button[aria-pressed="true"] { color:#152548; background:#f5f8ff }
@@ -293,7 +293,9 @@ details[open]>summary:after { content:"−" }
 .product #course>.wrap,.product #faq>.wrap,.product #access .wrap { min-height:0 }
 .product .close-body h2 { margin:0 }
 .product #privacy h3 { margin-top:4px }
-.product #access #privacy p { font-size:16px }</style>
+.product #access #privacy p { font-size:16px }
+
+.product .bottom>a:first-child { display:inline-flex }</style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab for Android","operatingSystem":"Android","applicationCategory":"EducationalApplication","description":"Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it."},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC."}}]}]</script>
@@ -500,7 +502,7 @@ details[open]>summary:after { content:"−" }
       utm_source: ['youtube','instagram','tiktok','reddit','google','threads','x','bluesky','qa'],
       utm_medium: ['organic_social','organic','shorts','reels','profile','social','video','test'],
       utm_campaign: ['security-lab-first-wave','android-review','qa'],
-      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','qa'],
+      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','hook-a-silent','hook-b-silent','full-silent','qa'],
     };
     for (const [key, values] of Object.entries(allowed)) {
       if (values.includes(tags.get(key))) fields[key] = tags.get(key);

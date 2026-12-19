@@ -201,7 +201,7 @@ ${action(target, 'footer', brand)}</div>
   ${target.kind === 'beta' ? read('invitation.svg') : '<img class="store-graphic" alt="Practice code review with Security Lab" loading="lazy" src="media/share.png" width="1024" height="500">'}
   </div>
   <div class="legal">
-  ${brand ? `<p class="product-links">${companionApps.map(product => `<a href="${product.slug}/index.html">${product.name}</a>`).join(' · ')}</p>` : ''}
+  ${brand ? `<p id="more-apps" class="product-links">${companionApps.map(product => `<a href="${product.slug}/index.html">${product.name}</a>`).join(' · ')}</p>` : ''}
   ${token ? `<div id="measurement" hidden data-host="${host}" data-token="${token}"><label><input type="checkbox" id="consent" autocomplete="off">Share website usage for this visit</label><a href="#privacy">Details</a></div>` : ''}
   <div class="bottom"><a href="#top">${logo.replace('<img ', '<img loading="lazy" ')}</a><p>${app.trademark}</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></div></footer>
 <script>${waitlist ? betaControls + '\n' : ''}${read('review.js')}</script>
@@ -239,7 +239,7 @@ export function exportBrand(root, app, options) {
     const path = `/${product.slug}/`;
     const page = productPage(product, {
       brand: true,
-      home: '../index.html',
+      catalog: '../index.html#more-apps',
       canonical: origin ? origin + path : undefined,
       policy: options.policy(brandAddress, product.slug),
     });

@@ -193,7 +193,7 @@ const pages = [homePage(), ...apps.flatMap(app => app === android ? [
 ])];
 function catalogProductPage(app) {
   const path = `/${app.slug}/`;
-  const { html } = productPage(app, { canonical: absolute(path), home: '../index.html', sample, jsonLd: appSchema(app, path) });
+  const { html } = productPage(app, { canonical: absolute(path), catalog: '../index.html', sample, jsonLd: appSchema(app, path) });
   return { path, html };
 }
 for (const { path, html } of pages) write(path, html);

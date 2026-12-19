@@ -21,6 +21,11 @@ const artifacts = process.env.REVIEW_SCREENSHOTS;
 const hasMetrics = template.includes('data-token=');
 assert(!capture || hasMetrics, 'The local brand build has no public token.');
 assert(!/posthog|<script/i.test(privacy));
+const catalogPrivacy = readFileSync(new URL('../docs/security-lab-android/privacy/index.html',import.meta.url),'utf8');
+for (const policy of [privacy, catalogPrivacy]) {
+  assert(policy.includes('one-time purchase through Google Play'));
+  assert(!/App Store|TestFlight|iPhone|Apple/.test(policy.split('<body>')[1]));
+}
 assert(!/github\.io|internaltest|utm_email|@gmail|mailto:|securitylab\.page/i.test(template + privacy));
 assert([template, privacy].every(html=>html.includes('hello@securitylabapps.com')));
 assert(!template.includes('TURNSTILE_SECRET'));
@@ -33,7 +38,10 @@ assert.equal(published.match(/data-destination="store"/g)?.length,2);
 assert(!published.includes('mailto:') && !published.includes('Android beta') && !published.includes('<form'));
 // Standalone publishing must never silently derive a personal URL.
 const staging = mkdtempSync(join(tmpdir(),'android-brand-'));
-const previousOrigin = process.env.ANDROID_ORIGIN;
+const buildEnv = ['ANDROID_ORIGIN', 'POSTHOG_PUBLIC_TOKEN', 'POSTHOG_HOST'];
+const previousEnv = buildEnv.map(key => [key, process.env[key]]);
+const mockToken = 'phc_archive_test';
+const metricsHost = 'https://us.i.posthog.com';
 try {
   const options = {release:true, sample:()=>'', policy:()=>''};
   process.env.ANDROID_ORIGIN = '';
@@ -42,12 +50,16 @@ try {
   process.env.ANDROID_ORIGIN = 'https://securitylab.page';
   assert.throws(()=>archiveBrand(staging,app,options),/ANDROID_ORIGIN/);
   process.env.ANDROID_ORIGIN = 'https://securitylabapps.com';
+  process.env.POSTHOG_PUBLIC_TOKEN = mockToken;
+  process.env.POSTHOG_HOST = metricsHost;
   exportBrand(staging,app,options);
   const output = name => readFileSync(join(staging,'dist',name),'utf8');
   assert(output('index.html').includes('rel="canonical" href="https://securitylabapps.com/"'));
   assert(output('sitemap.xml').includes('https://securitylabapps.com/privacy/'));
   assert(output('index.html').includes('property="og:image" content="https://securitylabapps.com/media/share.png"'));
   assert(output('index.html').includes('name="twitter:card" content="summary_large_image"'));
+  assert(output('index.html').includes('id="more-apps"'));
+  assert(output('index.html').includes(`data-token="${mockToken}"`));
   assert(output('privacy/index.html').includes('rel="canonical" href="https://securitylabapps.com/privacy/"'));
   assert(output('robots.txt').includes('https://securitylabapps.com/sitemap.xml'));
   assert(!/data-token|posthog/i.test(output('privacy/index.html')));
@@ -63,7 +75,13 @@ try {
     .filter(entry=>entry.isFile()).map(entry=>join(entry.parentPath,entry.name).slice(dir.length+1)).sort();
   writeFileSync(join(dir,'media','stale.webp'),'stale');
   writeFileSync(join(dir,'.env.local'),'dummy');
-  for (const release of [false,true]) {
+  for (const { release, configured } of [
+    { release: false, configured: true },
+    { release: true, configured: true },
+    { release: true, configured: false },
+  ]) {
+    process.env.POSTHOG_PUBLIC_TOKEN = configured ? mockToken : '';
+    process.env.POSTHOG_HOST = configured ? metricsHost : '';
     archiveBrand(staging,app,{...options,release});
     const archive = join(staging,'artifacts',release?'security-lab-release.zip':'security-lab-preview.zip');
     const unzip = (...args)=>execFileSync('unzip',args,{encoding:'utf8'});
@@ -75,6 +93,11 @@ try {
     const html = unzip('-p',archive,release?'dist/index.html':'index.html');
     assert.equal(html.includes('property="og:url" content="https://securitylabapps.com/"'),release);
     assert.equal(html.includes('rel="canonical" href="https://securitylabapps.com/"'),release);
+    assert.equal(html.includes(`data-token="${mockToken}"`), release && configured);
+    for (const { slug } of companionApps) {
+      const childHtml = unzip('-p', archive, (release ? 'dist/' : '') + slug + '/index.html');
+      assert(!/data-token|posthog/i.test(childHtml));
+    }
     if (!release) {
       assert(!html.includes('data-token'));
       assert(unzip('-p',archive,'robots.txt').includes('Disallow: /'));
@@ -82,8 +105,10 @@ try {
   }
 } finally {
   rmSync(staging,{ recursive:true,force:true });
-  if (previousOrigin === undefined) delete process.env.ANDROID_ORIGIN;
-  else process.env.ANDROID_ORIGIN = previousOrigin;
+  for (const [key, value] of previousEnv) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
 }
 assert(gzipSync(template).length < 16000);
 console.log('HTML gzip bytes',gzipSync(template).length,'Opt-in available',hasMetrics);
@@ -189,6 +214,9 @@ async function until(condition) {
   assert.fail('Timed out waiting for ' + condition);
 }
 const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
+const campaignContent = {
+  320: 'hook-a-silent', 375: 'hook-b-silent', 390: 'full', 768: 'full-silent', 1440: 'carousel',
+};
 const sizes = capture ? [390] : [320,360,375,390,430,620,768,820,881,1024,1440];
 const viewportOk = async () => {
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll("pre")].every(p=>p.scrollWidth <= p.clientWidth+1)'), 'Overflow in review');
@@ -216,7 +244,7 @@ try {
           opts.credentials !== 'omit' || properties.environment !== 'qa' ||
           opts.body.includes('discard-me') || opts.body.includes('tester@') || opts.body.includes('test-proof') || properties.$process_person_profile!==false ||
           properties.$geoip_disable!==true || properties.utm_source!=='qa' ||
-          properties.utm_content !== ({390: 'full', 1440: 'carousel'})[new URLSearchParams(location.search).get('width')] ||
+          properties.utm_content !== ${JSON.stringify(campaignContent)}[new URLSearchParams(location.search).get('width')] ||
           Object.keys(properties).some(k=>!['$process_person_profile','$geoip_disable','product','surface','case_id',
             'environment','completed_count','placement','utm_source','utm_medium','utm_campaign','utm_content'].includes(k))) {
         window.allSafe = false;
@@ -239,7 +267,7 @@ try {
       {name:'prefers-color-scheme',value:[320,375,820,1024].includes(width)?'dark':'light'},
       {name:'prefers-reduced-motion',value:width<=820?'no-preference':'reduce'}]});
     const reverse = [360,820].includes(width);
-    const content = ({390: 'full', 1440: 'carousel'})[width] || 'discard-me';
+    const content = campaignContent[width] || 'discard-me';
     await send('Page.navigate',{url:'http://localhost/index.html?utm_source=qa&utm_medium=test&utm_campaign=qa&utm_content='+content+'&width='+width+(reverse?'#key':'')});
     for (let n=0;n<60 && !(await evaluate('document.documentElement?.dataset.ready==="true"'));n++) await wait(25);
     assert(await evaluate('document.documentElement.dataset.ready==="true"'));
@@ -336,17 +364,25 @@ try {
     await click('#again');
     await click('[data-choice=approve]');
     assert.equal(await evaluate('events.length'),allowed?(capture?6:7):0);
-    if (width === 390) {
-      await click('.screens button:nth-child(2)');
-      await until('document.querySelector(".device img:nth-child(2)").naturalHeight>0');
-      assert(await evaluate(`(() => {
-        const img = document.querySelector(".device img:nth-child(2)");
-        return !img.hidden && img.naturalWidth === 616 && img.naturalHeight === 1336 &&
-          Math.abs(img.clientWidth * 1336 / 616 - img.clientHeight) < 2;
-      })()`));
+    if ([320, 390, 1440].includes(width)) {
+      const frame = await evaluate('document.querySelector(".device").getBoundingClientRect().toJSON()');
+      assert(Math.abs(frame.width * 978 / 550 - frame.height) < 2);
+      if (artifacts) await evaluate('document.querySelector(".showcase").scrollIntoView({block:"center"})');
+      for (const [index, naturalWidth, naturalHeight] of [[1, 550, 978], [2, 616, 1336], [3, 550, 978]]) {
+        const selector = `.device img:nth-child(${index})`;
+        await click(`.screens button:nth-child(${index})`);
+        await until(`document.querySelector('${selector}').naturalHeight > 0`);
+        assert(await evaluate(`(() => {
+          const img = document.querySelector('${selector}');
+          const frame = img.closest('.device').getBoundingClientRect();
+          return document.querySelectorAll('.device img:not([hidden])').length === 1 &&
+            !img.hidden && getComputedStyle(img).objectFit === 'contain' &&
+            img.naturalWidth === ${naturalWidth} && img.naturalHeight === ${naturalHeight} &&
+            Math.abs(frame.width - ${frame.width}) < 1 && Math.abs(frame.height - ${frame.height}) < 1;
+        })()`));
+        await shot(`${width}-gallery-${index}`);
+      }
     }
-    await click('.screens button:last-child');
-    assert(await evaluate('document.querySelector(".device img:last-child").hidden===false'));
     await click('.text-link');
     assert(await evaluate('document.querySelector("#modules").open'));
     await viewportOk();
@@ -371,6 +407,14 @@ try {
         assert(await evaluate('document.querySelectorAll("#case").length === 1'));
         assert(await evaluate('document.querySelector(".check-answer").disabled'));
         assert(await evaluate('!document.querySelector("#measurement") && events.length === 0'));
+        const logo = await evaluate('document.querySelector("header .logo").getAttribute("href")');
+        assert.equal(logo, '#top');
+        await click('header .logo');
+        assert.equal(await evaluate('location.pathname + location.hash'), '/' + slug + '/#top');
+        assert(await evaluate(`(() => {
+          const moreApps = document.querySelector(".bottom a");
+          return moreApps.getAttribute("href") === "../index.html#more-apps" && moreApps.getClientRects().length > 0;
+        })()`));
         assert.deepEqual([configs, submissions, widgetLoads], [0, 0, 0]);
         await click('#case input[value="1"]');
         await click('.check-answer');
@@ -385,7 +429,7 @@ try {
         failWrite = false;
         await click('.beta button');
         await until('document.querySelector(".beta.joined")');
-        assert(await evaluate('!document.querySelector(".beta input").value && allSafe'));
+        assert(await evaluate('!document.querySelector(".beta input").value && allSafe && events.length === 0'));
         assert.deepEqual([configs, submissions, widgetLoads], [2, 2, 1]);
         await viewportOk();
         assert.deepEqual(errors, []);

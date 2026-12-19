@@ -32,7 +32,7 @@ ${jsonLd.map(data => `<script type="application/ld+json">${JSON.stringify(data).
 `;
 }
 
-export function productPage(app, { brand, canonical, home, policy, sample, jsonLd }) {
+export function productPage(app, { brand, canonical, catalog, policy, sample, jsonLd }) {
   const name = esc(app.name);
   const questionIndex = app.slug === 'security-lab-network' ? 1 : 0;
   const sampleQuestion = app.samples[questionIndex];
@@ -64,7 +64,7 @@ export function productPage(app, { brand, canonical, home, policy, sample, jsonL
   const choices = question.options.map((option, i) => `<label><input type="radio" name="choice" value="${i}" disabled> ${esc(option)}</label>`).join('\n');
   const html = document(app.name, app.tagline, canonical, '../review.css', `<body class="product" id="top">
 <header class="nav"><div class="wrap">
-  <a class="skip" href="#case">Skip to the practice case</a><a class="logo" href="${home}">${esc(app.family)}</a>
+  <a class="skip" href="#case">Skip to the practice case</a><a class="logo" href="#top" aria-label="${name} home">${esc(app.family)}</a>
   <nav aria-label="Page"><a href="#course">Course</a><a href="#faq">FAQ</a><a class="nav-action" href="${waitlist || storeLinks ? '#access' : '#case'}">${waitlist ? 'Beta' : storeLinks ? 'Download' : 'Practice'}</a></nav>
 </div></header>
 <main>
@@ -99,7 +99,7 @@ export function productPage(app, { brand, canonical, home, policy, sample, jsonL
     <div class="questions" id="privacy"><h3>Web privacy</h3>
       <p>Cloudflare Turnstile checks your browser for spam. We store your email, the selected app and the signup date in Cloudflare D1 for beta invitations. To request deletion, email hello@securitylabapps.com.</p>
     </div></div>` : `<div class="close-body">${storeLinks || '<p>Coming soon to the App Store and Google Play.</p>'}</div>`}
-  <div class="bottom"><a href="${home}">More apps</a><p>${esc(app.trademark)}</p><a href="privacy/index.html">App privacy</a></div>
+  <div class="bottom"><a href="${catalog}">More apps</a><p>${esc(app.trademark)}</p><a href="privacy/index.html">App privacy</a></div>
 </div></footer>
 <script>${caseScript}
 ${waitlist ? betaControls + "\nsetupBeta(() => import('../assets/beta.js'));" : ''}
