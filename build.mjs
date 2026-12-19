@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderAndroid, assets, exportBrand } from './android/page.mjs';
 import { apps } from './content/apps.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -23,8 +24,8 @@ const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const letters = 'ABCDEFGH';
 
 // Paragraphs, **bold** and [text](https://...) links: all the privacy texts use.
-function markdown(text) {
-  const tokens = { '{{EFFECTIVE_DATE}}': field('effectiveDate'), '{{CONTACT}}': field('contact') };
+function markdown(text, contact = field('contact')) {
+  const tokens = { '{{EFFECTIVE_DATE}}': field('effectiveDate'), '{{CONTACT}}': contact };
   return text
     .split(/\n\s*\n/)
     .map((block) => block.trim())
@@ -160,8 +161,22 @@ function write(path, content) {
   writeFileSync(file, content);
 }
 
+const android = apps.find(app => app.slug === 'security-lab-android');
+const androidOptions = {
+  sample, release,
+  policy: contact => markdown(readFileSync(join(root, 'content/privacy/security-lab-android.md'), 'utf8'), contact)
+};
+if (process.argv.includes('--brand')) {
+  exportBrand(root, android, androidOptions);
+  process.exit(0);
+}
+const review = renderAndroid(android, androidOptions);
 rmSync(out, { recursive: true, force: true });
-const pages = [homePage(), ...apps.flatMap((app) => [appPage(app), privacyPage(app)])];
+assets(join(out, android.slug));
+const pages = [homePage(), ...apps.flatMap(app => app === android ? [
+  { path: '/security-lab-android/', html: review.html },
+  { path: '/security-lab-android/privacy/', html: review.privacy },
+] : [appPage(app), privacyPage(app)])];
 for (const { path, html } of pages) write(path, html);
 write('/404.html', page({ path: '/404.html', title: 'Page not found', description: 'This page does not exist.', body: `<section class="hero"><h1>Page not found</h1><p><a href="${href('/')}">Go to the home page</a></p></section>` }));
 copyFileSync(join(root, 'styles.css'), join(out, 'styles.css'));
@@ -178,9 +193,9 @@ function walk(dir) {
     if (statSync(file).isDirectory()) walk(file);
     else if (name.endsWith('.html')) {
       for (const [, link] of readFileSync(file, 'utf8').matchAll(/href="([^"#]+)"/g)) {
-        if (/^https?:/.test(link)) continue;
+        if (/^(https?:|mailto:)/.test(link)) continue;
         const local = link.startsWith(basePath) ? link.slice(basePath.length) : link;
-        const target = join(out, local, local.endsWith('/') ? 'index.html' : '');
+        const target = join(link.startsWith('/') ? out : dir, local, local.endsWith('/') ? 'index.html' : '');
         if (!existsSync(target)) broken.push(`${file.slice(out.length)} -> ${link}`);
       }
     }

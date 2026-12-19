@@ -1,32 +1,374 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en" data-type="software" data-radius="soft"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Security Lab for Android: Practice Android security code reviews with lessons, quizzes and cases</title>
-<meta name="description" content="Practice Android security code reviews with lessons, quizzes and cases.">
-<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-android/">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Security Lab for Android | Two free Kotlin code reviews</title>
+<meta name="description" content="Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Security Lab for Android: Practice Android security code reviews with lessons, quizzes and cases">
-<meta property="og:description" content="Practice Android security code reviews with lessons, quizzes and cases.">
-<meta property="og:url" content="https://nikolai-cybersec.github.io/security-lab-android/">
-<link rel="stylesheet" href="/styles.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab for Android","description":"Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it.","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android","url":"https://nikolai-cybersec.github.io/security-lab-android/","keywords":"Android security, Kotlin code review, OWASP MASVS, mobile app security, Android Keystore","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to download, with a one-time in-app purchase for the full course."}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC."}}]}</script>
-</head>
-<body>
-<header class="top"><a class="brand" href="/">Security Lab and Core Study</a></header>
+<meta property="og:title" content="Security Lab for Android | Two free Kotlin code reviews">
+<meta property="og:description" content="Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.">
+
+<link rel="icon" href="media/mark.webp" type="image/webp">
+<style>:root {
+  --paper:#f5f8fe; --ink:#141f35; --muted:#4d5f7b; --blue:#254edb;
+  --card:white; --line:#d6dfef; --outline:#8291af; --wash:#e8efff;
+  --navy:#10203f; --accent:#294fe1; --good:#116440; --caution:#943e15;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
+}
+@media(prefers-color-scheme:dark){
+  :root { --paper:#0e1424; --ink:#f1f4ff; --muted:#b7c6df; --blue:#98b5ff;
+    --card:#17213a; --line:#354562; --outline:#7f91b7; --wash:#202f53; --navy:#0c162b;
+    --good:#81e4af; --caution:#ffbe8b }
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body,h1,h2,h3,p,dl,dd,pre { margin:0 }
+a,button,summary,input { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+a { color:var(--blue); text-underline-offset:4px }
+a,button,summary { transition:background-color .16s,color .16s,border-color .16s,transform .16s }
+button,summary,label { cursor:pointer }
+button { background:none; padding:0; color:inherit; font:inherit; border:0 }
+button,a.primary,.text-link,header a,footer a,summary,.sources a { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:8px; font-weight:600 }
+button:active,.primary:active { transform:scale(.985) }
+:focus-visible { outline:3px solid var(--blue); outline-offset:4px }
+[tabindex="-1"]:focus-visible { outline-offset:4px }
+[id],.verdict { scroll-margin-top:20px }
+#course,#faq,#access { scroll-margin-top:0 }
+.practice { scroll-margin-bottom:12px }
+.skip { position:absolute; top:-120px; padding:12px; background:var(--card); z-index:2 }
+.skip:focus { top:8px; left:8px }
+.wrap { width:min(1200px,89%); margin-inline:auto }
+header .wrap,.bottom,nav,.logo,.eyebrow,.file,.review-head,.sources,.screens,#measurement { display:flex; align-items:center }
+header .wrap,.bottom,.file,.review-head,#measurement { justify-content:space-between }
+header.nav { position:absolute; inset:0 0 auto; z-index:1 }
+header .wrap { height:80px }
+header a,footer a,.text-link,a.primary { text-decoration:none }
+header a,.bottom a { color:inherit }
+.logo { gap:11px; font-size:21px; font-weight:720; letter-spacing:-.05em; white-space:nowrap }
+.logo img { border-radius:10px }
+.logo span { font-weight:500; font-size:15px; color:var(--muted); letter-spacing:-.015em; padding-left:12px; border-left:1px solid var(--line) }
+nav { gap:32px; font-size:15px }
+.nav-action { padding:0 18px; border-radius:12px; border:1px solid var(--outline) }
+.hero { position:relative; isolation:isolate }
+.hero:before { content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse at 76% 48%,#5384ff33,transparent 55%),linear-gradient(110deg,transparent 50%,#7195ff0d);
+}
+.hero:after { content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(#638ae646 .85px, transparent 1px) 50% 0 / 16px 16px;
+  mask-image:linear-gradient(105deg,transparent 32%,black 80%,transparent) }
+.split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:start; align-content:center }
+.hero .wrap { min-height:100svh; padding-block:116px 54px }
+.split>* { min-width:0 }
+.intro,.overview { padding-right:clamp(24px,5vw,78px) }
+.eyebrow,.review-head,.file,dt { font:600 12px/1.4 var(--mono); letter-spacing:.065em; color:var(--blue) }
+.eyebrow,dt,#progress { text-transform:uppercase }
+.eyebrow { gap:9px }
+h1,h2,h3 { text-wrap:balance }
+.overview p,.bottom p { text-wrap:pretty }
+h1 { font-size:clamp(52px,5.66vw,80px); line-height:1.005; letter-spacing:-.05em; margin-block:21px 24px }
+h1 .line2 span { color:var(--blue); display:block }
+h2 { font-size:clamp(38px,4.3vw,64px); line-height:1.05; letter-spacing:-.046em }
+p { color:var(--muted); overflow-wrap:anywhere }
+.intro p,.overview p,.close-body p:not(.fine) { font-size:clamp(17px,1.44vw,20px); line-height:1.55; letter-spacing:-.012em; max-width:44ch }
+.diagram { width:min(94%,405px); margin:22px 0 0; display:block }
+.practice { padding:clamp(22px,2.65vw,40px); border-radius:26px; background:var(--card); border:1px solid var(--line);
+  box-shadow:0 26px 70px -28px #132c6e33,0 5px 16px -10px #1438861f }
+.review-head { min-height:45px; margin-top:-12px; padding-bottom:10px; border-bottom:1px solid var(--line); gap:6px }
+.review-head button { font:550 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; letter-spacing:-.01em; color:var(--muted) }
+.practice article p.case-title { font-weight:700; color:var(--ink); font-size:clamp(24px,2.22vw,32px); margin:23px 0 13px; letter-spacing:-.032em; line-height:1.14 }
+.practice article p { font-size:16px; line-height:1.5 }
+.practice article p+p { margin-top:10px }
+.practice .case-title+p { margin-top:0 }
+code { font-family:var(--mono); font-size:.9em; color:var(--ink); overflow-wrap:anywhere }
+.editor { background:var(--navy); padding:0 20px 18px; border-radius:15px; margin:20px 0; color:#eef4ff }
+.file { gap:8px; font-size:13px; font-weight:500; letter-spacing:0; height:46px; border-bottom:1px solid #9db9ff38; margin-bottom:14px; color:#d6e4ff; justify-content:flex-start }
+.file:before { content:""; width:11px; height:11px; background:linear-gradient(135deg,#a8d9ff,#6294ff); clip-path:polygon(0 0,100% 0,45% 50%,100% 100%,0 100%) }
+.file span { margin-left:auto; color:#aabfe8; font-size:12px }
+pre { white-space:pre-wrap; tab-size:2 }
+pre code { color:inherit; display:block; font-size:clamp(14px,1.16vw,16px); letter-spacing:-.02em; line-height:1.57 }
+code b { color:#a5c8ff; font-weight:500 }
+code i { color:#94edcb; font-style:normal }
+code em { color:#ffdb94; font-style:normal }
+.choices { display:grid; grid-template-columns:.9fr 1.1fr; gap:12px }
+.choices button,.primary { border-radius:12px; min-height:54px; font-size:16px; letter-spacing:-.015em; line-height:1.2 }
+.choices button { border:1px solid var(--outline); padding:10px 8px }
+.choices svg { stroke:var(--blue); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.primary { background:var(--accent); padding:14px 24px; font-weight:650; color:#fff; text-align:center }
+.primary span { font-size:19px }
+.practice .primary { width:100% }
+.sources { gap:18px; font-size:14px; flex-wrap:wrap }
+.answer .verdict { color:var(--caution); font-size:21px; letter-spacing:-.03em; line-height:1.2; margin-bottom:8px }
+.answer.correct .verdict { color:var(--good) }
+.follow,.finish { margin-top:12px }
+.finish { padding-top:18px; border-top:1px solid var(--line) }
+.finish strong { display:block; margin-bottom:12px }
+.fine,.fallback,#again { font-size:14px; line-height:1.45 }
+.fine { margin-top:12px }
+.fallback { display:inline-block; vertical-align:top; max-width:100% }
+.fallback summary,#again { color:var(--blue) }
+#again { float:right }
+#measurement { clear:both; font-size:13px; gap:12px; color:var(--muted); margin:12px 0 -12px }
+#measurement label { display:flex; align-items:center; gap:9px; line-height:1.35; min-height:44px }
+input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--accent) }
+#measurement a { display:flex; align-items:center; height:44px }
+#course { background:var(--navy); color:#f5f8ff; --muted:#c4d2ef; --blue:#a7c6ff; --line:#b1c5ff3d }
+#course>.wrap,#faq>.wrap { padding-block:clamp(60px,7vw,110px); min-height:100svh }
+.overview h2,#faq h2 { margin:20px 0 24px }
+dl { display:flex; gap:12px; justify-content:space-between; padding:28px 0; margin:30px 0; border-block:1px solid var(--line) }
+dl div { display:flex; flex-direction:column-reverse }
+dt { font-size:12px; letter-spacing:.02em }
+dd { font-size:clamp(34px,3.4vw,52px); letter-spacing:-.05em; line-height:1.15; font-weight:600; margin-bottom:6px }
+.text-link { margin-top:16px }
+.showcase { display:grid; justify-items:center; gap:22px; background:radial-gradient(ellipse,#3261da70 0%,transparent 70%) }
+.device { width:clamp(270px,24vw,350px); max-width:100%; border-radius:33px; box-shadow:0 28px 64px #050d225e,0 0 0 1px #bed0ff70; overflow:hidden; border:7px solid #101b31; background:#f4f6fc }
+.device img { display:block; width:100%; height:auto }
+.screens { flex-wrap:wrap; justify-content:center; gap:2px; border:1px solid var(--line); padding:4px; border-radius:16px }
+.screens button { padding:0 16px; border-radius:11px; font-size:14px; color:#cad7f4 }
+.screens button[aria-pressed="true"] { color:#152548; background:#f5f8ff }
+.questions details { border-top:1px solid var(--line) }
+.questions>details:last-child { border-bottom:1px solid var(--line) }
+.questions summary,.answer summary { display:flex; justify-content:space-between; font-size:19px; letter-spacing:-.02em; padding-block:21px; line-height:1.35 }
+summary::-webkit-details-marker { display:none }
+.questions summary:after,.answer summary:after { content:"+"; font:400 24px/1 var(--mono); color:var(--blue) }
+details[open]>summary:after { content:"−" }
+.questions p,.questions details>a { display:block; margin-bottom:18px; overflow-wrap:anywhere }
+.questions ol { padding-left:22px }
+.questions small { color:var(--blue); margin-left:4px; font-weight:600 }
+.questions li { margin-bottom:8px }
+.questions .options { padding:0; list-style:none }
+.letter { font-weight:650; color:var(--blue); margin-right:7px }
+.question h3 { margin-bottom:6px }
+.question details { margin-bottom:22px }
+.syllabus { max-width:420px; margin-top:44px }
+.syllabus svg { display:block; width:100% }
+.syllabus div { display:flex; justify-content:space-between; margin-top:14px; color:var(--muted) }
+.syllabus strong { color:var(--blue) }
+#access { background:var(--wash) }
+#access .wrap { padding-bottom:48px; display:grid; min-height:100svh; grid-template-rows:1fr auto }
+.close-body { align-items:start; padding-block:70px }
+.close-body h2 { margin-top:20px }
+.invitation,.store-graphic { width:100%; max-width:520px; height:auto }
+.bottom { display:flex; align-items:center; border-top:1px solid var(--line) }
+#access .close-body p { margin:18px 0 26px }
+#access .close-body p.fine { margin-bottom:0; max-width:52ch }
+.bottom { gap:24px; padding-block:28px; font-size:14px }
+.bottom p { font-size:13px; max-width:52ch }
+.bottom>a { flex:none }
+.policy { max-width:72ch; width:89%; margin:60px auto }
+.policy p { margin-block:16px }
+.policy h1 { font-size:clamp(36px,5vw,60px) }
+@media(hover:hover) {
+  button:hover,summary:hover,header a:hover,footer a:hover,.review-head button:hover { color:var(--blue) }
+  .choices button:hover,.nav-action:hover { background:var(--wash); border-color:var(--blue) }
+  .primary:hover { background:#1a3ebc; color:white; transform:translateY(-2px) }
+  .sources a:hover,.text-link:hover { text-decoration:underline }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .m-enter:not(.m-enter-done) [data-enter] .diagram { animation:arrive .43s ease-out both }
+  .answer[open] .verdict,.finish:not([hidden]) { animation:arrive .18s ease-out }
+  @keyframes arrive { from { transform:translateY(9px); opacity:.25 } }
+}
+@media(prefers-reduced-motion:reduce) { * { transition:none!important } }
+@media(max-width:1040px) {
+  .wrap { width:92% }
+  .intro,.overview { padding-right:0 }
+  .split { grid-template-columns: .83fr 1.17fr; gap:30px }
+  .choices button { font-size:15px }
+  .screens button { padding-inline:10px }
+  .bottom .logo span { display:none }
+}
+@media(max-width:880px) {
+  .wrap { width:min(91%,660px) }
+  .split { grid-template-columns:1fr; gap:26px }
+  .intro { position:relative }
+  .intro p { display:none }
+  #access .wrap { padding-bottom:0 }
+  .diagram { position:absolute; top:0; right:0; width:30%; height:100%; margin:0 }
+  h1 { font-size:clamp(36px,6.5vw,50px); margin:13px 0 0; max-width:20ch; text-wrap:initial }
+  h1 .line2 { display:block }
+  h1 .line2 span { display:inline }
+  header .wrap { height:66px }
+  nav { gap:18px }
+  .hero .wrap { padding-block:90px 34px }
+  .close-body { padding-block:60px 40px }
+  .invitation { max-width:320px; justify-self:center }
+  .syllabus { margin-top:25px; max-width:320px }
+  .syllabus div { margin-top:6px; font-size:14px }
+  #course>.wrap,#faq>.wrap { padding-block:62px }
+  .overview p { max-width:56ch }
+  .overview h2 { max-width:20ch }
+  .overview { align-self:center }
+  .device { width:300px }
+  #faq h2 { margin-bottom:0 }
+  .practice { padding:24px }
+  .bottom { flex-wrap:wrap; gap:14px 22px }
+  .bottom p { order:1; max-width:none }
+}
+@media(max-width:620px) {
+  header .wrap { height:60px }
+  .logo { font-size:18px; gap:8px }
+  .logo img { width:31px; height:31px; border-radius:8px }
+  .logo span,nav a:not(.nav-action) { display:none }
+  .nav-action { padding-inline:0; border:0; font-size:14px }
+  .split { gap:19px }
+  .hero .wrap { padding-block:75px 26px }
+  dd { font-size:clamp(23px,6.65vw,28px) }
+  h2 { font-size:clamp(25px,7.1vw,36px) }
+  .invitation { max-width:240px }
+  .eyebrow { font-size:11px }
+  h1 { font-size:clamp(27px,7.65vw,42px); line-height:1.05; margin-top:10px; max-width:80% }
+  .diagram { width:24%; top:2px; overflow:hidden }
+  .diagram > g { transform:translate(-10px,-44px) scale(1.5) }
+  .practice { padding:18px; border-radius:19px }
+  .review-head { margin-top:-9px; padding-bottom:4px; font-size:11px; letter-spacing:.015em }
+  .review-head button { font-size:13px; gap:4px }
+  .practice article p.case-title { margin:17px 0 10px; font-size:23px }
+  .practice article p { font-size:15.5px; line-height:1.46 }
+  .editor { padding:0 12px 13px; margin:16px 0; border-radius:12px }
+  .file { height:38px; margin-bottom:10px; font-size:12px }
+  pre code { font-size:clamp(11px,3.48vw,15px); line-height:1.55; letter-spacing:-.03em }
+  .choices { gap:8px; grid-template-columns:.83fr 1.17fr }
+  .choices button { font-size:14px; min-height:50px; gap:6px; padding-inline:4px }
+  .choices svg { width:16px }
+  .screens { width:100%; flex-wrap:nowrap }
+  .screens button { font-size:13px; line-height:1.2; padding:6px; flex:1 }
+  .bottom>a:first-child { display:none }
+  .questions summary { font-size:17px }
+  .practice .primary { font-size:15px }
+  dt { font-size:11px }
+  #measurement { font-size:12px; gap:6px }
+  .sources { gap:10px }
+}
+@media(max-width:370px) {
+  .practice { padding:14px }
+  .choices svg { display:none }
+  .review-head button { font-size:12px }
+  .review-head { font-size:10px }
+  .sources { font-size:13px }
+  dt { font-size:10px }
+  .logo { font-size:16px }
+  .nav-action { font-size:13px }
+}
+@media(max-width:620px) and (max-height:750px) {
+  header .wrap { height:51px }
+  .hero .wrap { padding-block:61px 16px; gap:13px }
+  .practice article p { font-size:15px; line-height:1.4 }
+  .practice article p.case-title { margin:12px 0 8px }
+  .editor { margin:12px 0; padding-bottom:10px }
+  pre code { line-height:1.4 }
+  .file { height:33px; margin-bottom:8px }
+}</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab for Android","operatingSystem":"Android","applicationCategory":"EducationalApplication","description":"Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it."},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC."}}]}]</script>
+</head><body id="top">
+<header class="nav"><div class="wrap"><a href="#review" class="skip">Skip to the code review</a><a href="#top" aria-label="Security Lab for Android home"><span class="logo"><img src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span></a>
+<nav aria-label="Page"><a href="#course">Course</a><a href="#faq">FAQ</a><a class="nav-action" href="#access">Android beta <span aria-hidden="true">↗</span></a></nav></div></header>
 <main>
-<section class="hero">
-<p class="family">Security Lab</p>
-<h1>Security Lab for Android</h1>
-<p class="lead">Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it.</p>
-<ul class="facts"><li>13 modules</li><li>312 quiz questions</li><li>13 cases</li><li>Hands-on labs</li></ul>
-<p class="stores soon">Coming soon to Google Play.</p>
-</section>
-<section><h2>How it works</h2><p>Each module has a lesson, short quizzes, guided reviews, a hands-on lab you can export, and tasks to inspect and solve. Revisit missed questions and track your progress. Claims in the lessons link to Android Developers, AOSP and OWASP MASVS pages.</p><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access, a one-time purchase, opens the other ten modules. There is no subscription.</p><p>No account, no ads and no analytics. Your progress stays on your device. <a href="/security-lab-android/privacy/">Privacy policy</a>.</p></section>
-<section><h2>Modules</h2><ol class="topics"><li>Android Security Model <span class="tag">Free</span></li><li>Android App Internals <span class="tag">Free</span></li><li>Android Components and IPC <span class="tag">Free</span></li><li>Data Storage and Keystore</li><li>Network and TLS</li><li>Authentication and Sessions</li><li>WebView and Untrusted Input</li><li>Dependencies and Release Builds</li><li>Privacy and Resilience</li><li>Screens and Notifications</li><li>Updates and Platform Versions</li><li>Identifiers and User Data</li><li>Threat Modeling and Resilience</li></ol></section>
-<section><h2>Try sample questions</h2><p>These come from the free part of the app.</p><article class="question">
+<section class="hero" data-enter><div class="wrap split">
+  <div class="intro hero-text">
+    <div class="eyebrow"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6m10 0V7q0-3-3-3H8m2-2L8 4l2 2"/></svg> Free code review</div>
+    <h1>Would you approve <span class="line2">this <span>Android PR?</span></span></h1>
+    <p>Review two Kotlin changes. Make the call and see what each decision means for your users.</p>
+    <svg class="diagram" viewBox="0 0 420 200" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sheet" x2=".98" y2="1"><stop stop-color="#95ccff"/><stop offset=".5" stop-color="#4178ff"/><stop offset="1" stop-color="#1636c4"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#4778f2"/><stop offset=".48" stop-color="#3352ce"/><stop offset="1" stop-color="#1429a4"/></linearGradient>
+    <linearGradient id="ghost" x2="1" y2=".8"><stop stop-color="#acd8ff" stop-opacity=".14"/><stop offset="1" stop-color="#6496f9" stop-opacity=".4"/></linearGradient>
+    <pattern id="dot" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="5" cy="5" r=".9" fill="#7298ef" fill-opacity=".65"/></pattern>
+    <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="soft"><ellipse cx="200" cy="100" rx="210" ry="110" fill="url(#fade)"/></mask>
+    <path id="plane" d="m43 83 91-54q7-4 14 0l73 41q9 5 0 10l-91 54q-7 4-14 0L43 93q-9-5 0-10Z"/>
+  </defs>
+  <g>
+  <rect width="420" height="200" mask="url(#soft)" fill="url(#dot)"/>
+  <g stroke="#729bf6" opacity=".75" stroke-dasharray="3 4"><path d="m13 104 161-96m-88 152 176-105M12 104l148 83M80 4l179 101M38 87v49m188-62v52m-104 6v52"/></g>
+  <g stroke="#6594ff" stroke-width="1.5"><path d="m192 99 54 32h49l30-18h46m-117 18 38 22h42"/><circle cx="374" cy="113" r="3"/><circle cx="337" cy="153" r="3"/></g>
+  <use href="#plane" transform="translate(0 45)" fill="url(#ghost)" stroke="#709aeb"/>
+  <use href="#plane" transform="translate(0 24)" fill="url(#ghost)" stroke="#80a9ff"/>
+  <use href="#plane" transform="translate(0 5)" fill="url(#edge)"/>
+  <use href="#plane" fill="url(#sheet)" stroke="#90beff"/>
+  <g transform="matrix(.84 -.5 .83 .47 132 82)" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-29-30H9l18 17v40a5 5 0 0 1-5 5h-46a5 5 0 0 1-5-5Z" fill="#699cff" fill-opacity=".25"/><path d="M9-30v17h18M-16-3H12M-16 8H12M-16 19H-1"/>
+  </g>
+  <g fill="#5086ff" stroke="#c4dbff"><circle cx="38" cy="134" r="3"/><circle cx="226" cy="120" r="3"/><circle cx="122" cy="182" r="3"/><circle cx="254" cy="131" r="3"/></g>
+  </g>
+</svg>
+  </div>
+  <div class="practice" id="review" tabindex="-1">
+    <div class="review-head" hidden><span id="progress"></span><button type="button" id="switch">Case from the video <span aria-hidden="true">↗</span></button></div>
+    <article id="pdf" aria-labelledby="pdf-title" data-answer="approve">
+    <p class="case-title" id="pdf-title" tabindex="-1">Preview a single PDF</p>
+    <p>The user picks one PDF in Android’s system picker (<code>ACTION_OPEN_DOCUMENT</code>). Only that result supplies <code>selectedPdfUri</code>. Incoming third-party intents cannot set it.</p>
+    <p>The app can read this content URI. It creates a new intent for the chosen viewer.</p>
+    <div class="editor"><div class="file">Preview.kt <span>Kotlin</span></div>
+    <pre><code><b>Intent</b>(ACTION_VIEW).apply {
+  setDataAndType(
+    selectedPdfUri, <i>"application/pdf"</i>
+  )
+  flags =
+    <em>FLAG_GRANT_READ_URI_PERMISSION</em>
+}</code></pre></div>
+    <details class="answer"><summary>Read the review</summary>
+      <h2 class="verdict" tabindex="-1">Approve the read grant.</h2>
+      <p>The viewer gets temporary read access to the selected document. This grant covers neither edits nor other files. Forwarding an arbitrary incoming URI would require a separate trust check.</p>
+      <div class="sources"><a href="https://developer.android.com/training/data-storage/shared/documents-files">System picker ↗</a><a href="https://developer.android.com/reference/android/content/Intent#FLAG_GRANT_READ_URI_PERMISSION">Read grant ↗</a></div>
+    </details></article>
+    <article id="key" aria-labelledby="key-title" data-answer="change">
+    <p class="case-title" id="key-title" tabindex="-1">Ship a cloud storage key</p>
+    <p>The release build replaces the placeholder with a real shared credential. It lets every copy of the app read and write every user’s files.</p>
+    <p>The author marked the field <code>private</code>. Would you ship it?</p>
+    <div class="editor"><div class="file">CloudStorage.kt <span>Kotlin</span></div>
+    <pre><code><b>private const val</b> STORAGE_KEY =
+  <i>"DEMO_PLACEHOLDER"</i></code></pre></div>
+    <details class="answer"><summary>Read the review</summary>
+      <h2 class="verdict" tabindex="-1">Request changes to key handling.</h2>
+      <p>Kotlin’s <code>private</code> limits access in source code. The credential still ships with the app. Keep privileged access on the server, check each user’s permissions and revoke any key already shipped.</p>
+      <div class="sources"><a href="https://mas.owasp.org/MASWE/MASVS-STORAGE/MASWE-0004/">OWASP MASWE-0004 ↗</a></div>
+    </details></article>
+    <div class="choices" role="group" aria-label="Your review decision" hidden>
+      <button type="button" data-choice="approve"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 5 5L17 5"/></svg>Approve</button>
+      <button type="button" data-choice="change"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v11H8l-5 4ZM6 7h8m-8 3h5"/></svg>Request changes</button>
+    </div>
+    <div class="follow" hidden><button id="next" class="primary" type="button">Next review <span aria-hidden="true">→</span></button></div>
+    <div class="finish" hidden>
+      <strong>Both reviews complete</strong>
+      <a class="primary" data-destination="beta" href="mailto:nicklabsecurity@gmail.com?subject=Security%20Lab%20for%20Android%20beta%20request&amp;body=Please%20let%20me%20know%20when%20the%20Android%20beta%20opens.%20I%20would%20like%20to%20try%20the%20free%20exercises.">Request a beta invite <span aria-hidden="true">↗</span></a>
+    <p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
+    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Android beta request”.</p></details>
+      <button id="again" type="button">Review again</button>
+    </div>
+
+  </div>
+</div></section>
+<section id="course"><div class="wrap split">
+  <div class="overview">
+    <div class="eyebrow">Inside the Android app</div>
+    <h2>Practice the decisions behind a release.</h2>
+    <p>Follow a file through the Android sandbox, review a permission change or decide how to handle a shared key. Revisit the questions you missed, even offline.</p>
+    <dl data-moment="counter-rolls" data-moment-opts='{"duration":650}'><div><dt>modules</dt><dd data-count>13</dd></div><div><dt>quiz questions</dt><dd data-count>312</dd></div><div><dt>cases</dt><dd data-count>13</dd></div></dl>
+    <p>Start with three free modules and one new lesson a day. Buy the remaining ten once.</p>
+    <a class="text-link" href="#modules">Explore the syllabus <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="showcase"><div class="device"><img src="media/02-review.webp" loading="lazy" decoding="async" width="550" height="978" alt="A Kotlin review with three possible recommendations"><img hidden data-src="media/03-feedback.webp" loading="lazy" decoding="async" width="550" height="978" alt="An explanation of the selected recommendation and the next lesson"><img hidden data-src="media/05-home.webp" loading="lazy" decoding="async" width="550" height="978" alt="Lessons and progress in the Android course"></div>
+  <div class="screens" role="group" aria-label="App screenshots" hidden><button type="button" aria-pressed="true">Code review</button><button type="button" aria-pressed="false">Explanation</button><button type="button" aria-pressed="false">Course map</button></div></div>
+</div></section>
+<section id="faq"><div class="wrap split">
+  <div class="guide"><div class="eyebrow">Course guide</div><h2>What’s included?</h2>
+    <div class="syllabus">
+      <svg viewBox="0 0 416 56" role="img" aria-label="Three free modules and ten more with full access">
+        <rect x="0" width="24" height="56" rx="6" fill="var(--blue)"/><rect x="32" width="24" height="56" rx="6" fill="var(--blue)"/><rect x="64" width="24" height="56" rx="6" fill="var(--blue)"/><rect x="96" width="24" height="56" rx="6" fill="var(--line)"/><rect x="128" width="24" height="56" rx="6" fill="var(--line)"/><rect x="160" width="24" height="56" rx="6" fill="var(--line)"/><rect x="192" width="24" height="56" rx="6" fill="var(--line)"/><rect x="224" width="24" height="56" rx="6" fill="var(--line)"/><rect x="256" width="24" height="56" rx="6" fill="var(--line)"/><rect x="288" width="24" height="56" rx="6" fill="var(--line)"/><rect x="320" width="24" height="56" rx="6" fill="var(--line)"/><rect x="352" width="24" height="56" rx="6" fill="var(--line)"/><rect x="384" width="24" height="56" rx="6" fill="var(--line)"/>
+      </svg>
+      <div><strong>3 free</strong><span>10 with Full Access</span></div>
+    </div>
+  </div>
+  <div class="questions">
+    <details id="modules"><summary>Explore all 13 modules</summary><ol><li>Android Security Model <small>Free</small></li><li>Android App Internals <small>Free</small></li><li>Android Components and IPC <small>Free</small></li><li>Data Storage and Keystore</li><li>Network and TLS</li><li>Authentication and Sessions</li><li>WebView and Untrusted Input</li><li>Dependencies and Release Builds</li><li>Privacy and Resilience</li><li>Screens and Notifications</li><li>Updates and Platform Versions</li><li>Identifiers and User Data</li><li>Threat Modeling and Resilience</li></ol></details>
+    <details><summary>Try three more quiz questions</summary><article class="question">
 <h3>Question 1</h3>
 <p>Why can't an ordinary app with a different UID read note.txt directly from the Notes app's filesDir?</p>
 <ol class="options"><li><span class="letter">A</span> The manifest hides the filename from other apps' file listings.</li><li><span class="letter">B</span> Android ties internal files to the app's own identity.</li><li><span class="letter">C</span> Reading another app's file requires holding the microphone permission.</li><li><span class="letter">D</span> Only a system service process can read files in any filesDir.</li></ol>
@@ -35,8 +377,7 @@
 <p>The file is in Notes' private internal directory. Notes can read it, while an ordinary app under a different UID has no direct access.</p>
 <p class="source">Source: <a href="https://developer.android.com/training/data-storage/app-specific">developer.android.com/training/data-storage/app-specific</a></p>
 </details>
-</article>
-<article class="question">
+</article><article class="question">
 <h3>Question 2</h3>
 <p>An APK contains assets/example-note.txt. What can you conclude?</p>
 <ol class="options"><li><span class="letter">A</span> The app creates that file on its first launch.</li><li><span class="letter">B</span> Only components with the same UID can read it after installation.</li><li><span class="letter">C</span> Anyone with a copy of the APK can read that packaged file.</li><li><span class="letter">D</span> The file can only be decrypted after verifying the signing certificate.</li></ol>
@@ -45,8 +386,7 @@
 <p>The lab reads the asset directly from the APK. Android's app sandbox protects private runtime files, while this asset already ships inside the package.</p>
 <p class="source">Source: <a href="https://developer.android.com/studio/debug/apk-analyzer">developer.android.com/studio/debug/apk-analyzer</a></p>
 </details>
-</article>
-<article class="question">
+</article><article class="question">
 <h3>Question 3</h3>
 <p>How can Notes give a viewer read access to just one selected PDF?</p>
 <ol class="options"><li><span class="letter">A</span> Tell the viewer the exact filename inside Notes' private filesDir.</li><li><span class="letter">B</span> Give the viewer temporary read access to that one file's content URI.</li><li><span class="letter">C</span> Make the whole provider public so any app can read all its data.</li><li><span class="letter">D</span> Add the viewer's package to the &lt;queries&gt; element of Notes.</li></ol>
@@ -55,18 +395,182 @@
 <p>A grant for a specific URI gives the viewer the required read access to that file. Other notes and operations remain outside the grant.</p>
 <p class="source">Source: <a href="https://developer.android.com/training/secure-file-sharing">developer.android.com/training/secure-file-sharing</a></p>
 </details>
-</article></section>
-<section><h2>Questions and answers</h2><h3>Is it free?</h3><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p>
-<h3>Do I need an account?</h3><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p>
-<h3>Does it work offline?</h3><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p>
-<h3>Who is it for?</h3><p>Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing.</p>
-<h3>Is it affiliated with the platform vendor?</h3><p>No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p></section>
-<p class="trademark">Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p>
+</article></details>
+    <details><summary>Is it free?</summary><p>The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription.</p></details><details><summary>Do I need an account?</summary><p>No. There is no account, no ads and no analytics. Your progress stays on your device.</p></details><details><summary>Does it work offline?</summary><p>Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought.</p></details><details><summary>Who is it for?</summary><p>Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing.</p></details><details><summary>Is it affiliated with the platform vendor?</summary><p>No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p></details>
+    <details id="privacy"><summary>How does this website use data?</summary>
+    <p>This version of the page sends no analytics.</p>
+    <p>Sending a beta request shares your address and message with Security Lab for a reply. You can request deletion by email. The Android app has no analytics.</p>
+    <a href="privacy/index.html">App privacy policy ↗</a></details>
+  </div>
+</div></section>
 </main>
-<footer class="bottom">
-<nav aria-label="Privacy policies"><h2>Privacy policies</h2><ul><li><a href="/security-lab-android/privacy/">Security Lab for Android</a></li><li><a href="/security-lab-ios/privacy/">Security Lab: iOS</a></li><li><a href="/security-lab-network/privacy/">Security Lab: Network</a></li><li><a href="/core-one-study/privacy/">Core One Study</a></li><li><a href="/core-two-study/privacy/">Core Two Study</a></li></ul></nav>
-<p>Published by Nikolai-CyberSec. Contact: nikolaivetrikdev@gmail.com.</p>
-<p>The apps are independent study material. Product and company names are trademarks of their owners.</p>
-</footer>
-</body>
-</html>
+<footer class="closing" id="access"><div class="wrap">
+  <div class="split close-body">
+  <div><div class="eyebrow">Security Lab for Android</div><h2>Request Android beta access</h2>
+<p>Testing hasn’t opened yet. Request an invitation to try three exercises over two weeks.</p>
+<a class="primary" data-destination="beta" href="mailto:nicklabsecurity@gmail.com?subject=Security%20Lab%20for%20Android%20beta%20request&amp;body=Please%20let%20me%20know%20when%20the%20Android%20beta%20opens.%20I%20would%20like%20to%20try%20the%20free%20exercises.">Request a beta invite <span aria-hidden="true">↗</span></a>
+    <p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
+    <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Android beta request”.</p></details></div>
+  <svg class="invitation" viewBox="0 0 520 398" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="letter" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cddbff"/></linearGradient>
+    <linearGradient id="fold" x2=".45" y2="1"><stop stop-color="#668aff"/><stop offset="1" stop-color="#1942d1"/></linearGradient>
+    <linearGradient id="face" x2="1" y2=".25"><stop stop-color="#2850df"/><stop offset="1" stop-color="#6a93ff"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#143397" stop-opacity=".3"/><stop offset="1" stop-color="#143397" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="260" cy="363" rx="221" ry="33" fill="url(#shadow)"/>
+  <circle cx="260" cy="198" r="187" stroke="#7096ff" stroke-opacity=".34"/>
+  <circle cx="260" cy="198" r="162" stroke="#7096ff" stroke-opacity=".48" stroke-dasharray="4 6"/>
+  <path d="M104 153 241 56q19-13 38 0l137 97v177H104Z" fill="#254edb"/>
+  <rect x="137" y="43" width="246" height="245" rx="15" fill="url(#letter)" stroke="#b4c9ff"/>
+  <image x="234" y="73" width="52" height="52" href="media/mark.webp"/>
+  <path d="M190 150h140m-116 22h92" stroke="#88aaff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M104 153 377 346H119q-15 0-15-15Z" fill="url(#face)"/>
+  <path d="M416 153 143 346h258q15 0 15-15Z" fill="url(#fold)"/>
+  <path d="m104 331 140-92q16-11 32 0l140 92q0 15-15 15H119q-15 0-15-15Z" fill="url(#face)"/>
+  <path d="m105 331 139-92q16-11 32 0l139 92" stroke="#94baff" stroke-width="2"/>
+</svg>
+  </div>
+  <div class="bottom"><a href="#top"><span class="logo"><img loading="lazy" src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span></a><p>Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></footer>
+<script>(() => {
+  const byId = id => document.getElementById(id);
+  const cases = [byId('pdf'), byId('key')];
+  const switcher = byId('switch');
+  const choices = document.querySelector('.choices');
+  const follow = document.querySelector('.follow');
+  const finish = document.querySelector('.finish');
+  const completed = new Set();
+  let current = byId(location.hash === '#key' ? 'key' : 'pdf');
+
+  // A fresh, opt-in visit. Keep the quiz independent of analytics and network failures.
+  const measurement = byId('measurement');
+  const consent = byId('consent');
+  let visit;
+  const sent = new Set();
+  function track(event, item, placement) {
+    if (!visit) return;
+    const tag = event + (item?.id || '');
+    if (sent.has(tag)) return;
+    sent.add(tag);
+    const fields = {
+      $process_person_profile: false, $geoip_disable: true,
+      product: 'security_lab_android', surface: 'web_review',
+      environment: ['localhost', '127.0.0.1'].includes(location.hostname) ? 'qa' : 'production',
+    };
+    if (placement) fields.placement = placement;
+    if (item) fields.case_id = item.id;
+    fields.completed_count = completed.size;
+    const tags = new URLSearchParams(location.search);
+    const allowed = {
+      utm_source: ['youtube','instagram','tiktok','reddit','google','threads','x','bluesky','qa'],
+      utm_medium: ['organic_social','organic','shorts','reels','profile','social','video','test'],
+      utm_campaign: ['security-lab-first-wave','android-review','qa'],
+      utm_content: ['hook-a','hook-b','profile','short-a','short-b','qa'],
+    };
+    for (const [key, values] of Object.entries(allowed)) {
+      if (values.includes(tags.get(key))) fields[key] = tags.get(key);
+    }
+    const body = JSON.stringify({ api_key: measurement.dataset.token, event, distinct_id: visit,
+      properties: fields, timestamp: new Date().toISOString() });
+    fetch(measurement.dataset.host + '/i/v0/e/', {
+      method: 'POST', body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json' },
+    }).catch(() => {});
+  }
+
+  function show(item, focus = true) {
+    current = item;
+    for (const entry of cases) {
+      entry.hidden = entry !== item;
+      const explanation = entry.querySelector('.answer');
+      explanation.hidden = !completed.has(entry);
+      explanation.open = !explanation.hidden;
+      explanation.querySelector('summary').hidden = true;
+    }
+    const done = completed.has(item);
+    byId('progress').textContent = done ? completed.size + ' of 2 complete' : 'Review ' + (completed.size + 1) + ' of 2';
+    switcher.hidden = completed.size > 0;
+    switcher.firstChild.textContent = item.id === 'pdf' ? 'Case from the video ' : 'Try the PDF review ';
+    choices.hidden = done;
+    follow.hidden = !done || completed.size === 2;
+    finish.hidden = completed.size !== 2;
+    if (focus) {
+      item.querySelector('.case-title').focus({ preventScroll:true });
+      const card = byId('review');
+      if (card.getBoundingClientRect().top < 0 || card.getBoundingClientRect().bottom > innerHeight) {
+        card.scrollIntoView({ block: 'start' });
+      }
+    }
+    track('case_start', item);
+  }
+
+  function choose(button) {
+    if (completed.has(current)) return;
+    completed.add(current);
+    const answer = current.querySelector('.answer');
+    const title = answer.querySelector('.verdict');
+    const correct = button.dataset.choice === current.dataset.answer;
+    title.textContent = (correct ? 'Correct. ' : 'Reconsider. ') + title.dataset.label;
+    answer.classList.toggle('correct', correct);
+    show(current, false);
+    title.focus({ preventScroll: true });
+    const card = byId('review');
+    const top = title.getBoundingClientRect().top;
+    if (card.getBoundingClientRect().bottom > innerHeight || top < 0) {
+      // Keep code and feedback together whenever they fit the viewport.
+      card.scrollIntoView({ block:'end' });
+      if (title.getBoundingClientRect().top < 0) title.scrollIntoView({ block:'start' });
+    }
+    track('case_completed', current);
+  }
+
+  for (const heading of document.querySelectorAll('.answer .verdict')) heading.dataset.label = heading.textContent;
+  for (const button of choices.children) button.addEventListener('click', () => choose(button));
+  switcher.onclick = byId('next').onclick = () => show(cases.find(item => item !== current));
+  byId('again').onclick = () => { completed.clear(); show(cases[0]); };
+  document.querySelector('.review-head').hidden = false;
+  show(current, false);
+  document.documentElement.dataset.ready = 'true';
+  const screens = document.querySelector('.screens');
+  const shots = document.querySelectorAll('.device img');
+  [...screens.children].forEach((button, index) => {
+    button.onclick = () => shots.forEach((image, i) => {
+      if (index === i && !image.hasAttribute('src')) image.src = image.dataset.src;
+      image.hidden = index !== i;
+      screens.children[i].setAttribute('aria-pressed', String(!image.hidden));
+    });
+  });
+  screens.hidden = false;
+
+  const openSection = () => {
+    const section = byId(location.hash.slice(1));
+    if (section instanceof HTMLDetailsElement) section.open = true;
+  };
+  openSection();
+  addEventListener('hashchange', openSection);
+  document.querySelectorAll('a[href="#modules"], a[href="#privacy"]').forEach(link => {
+    link.onclick = () => { byId(link.hash.slice(1)).open = true; };
+  });
+
+  if (measurement && isSecureContext && location.protocol !== 'file:' && crypto.randomUUID &&
+      navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && window.fetch) {
+    measurement.hidden = false;
+    consent.checked = false;
+    consent.onchange = () => {
+      visit = consent.checked ? crypto.randomUUID() : null;
+      sent.clear();
+      if (visit) {
+        track('review_visit');
+        if (!completed.has(current)) track('case_start', current);
+      }
+    };
+    for (const link of document.querySelectorAll('[data-destination]')) {
+      link.addEventListener('click', () => track(link.dataset.destination + '_click', null, finish.contains(link) ? 'after_reviews' : 'footer'));
+    }
+  }
+})();</script>
+<script type="module">
+if (location.protocol !== 'file:' && matchMedia('(min-width: 881px) and (prefers-reduced-motion: no-preference)').matches) {
+  import('./assets/moments/moments.js').catch(() => {});
+}
+</script></body></html>
