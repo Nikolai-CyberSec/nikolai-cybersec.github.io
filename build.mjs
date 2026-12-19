@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderAndroid, assets, exportBrand } from './android/page.mjs';
 import { apps } from './content/apps.mjs';
+import { companionApps, productPage } from './product/page.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const out = join(root, 'docs');
@@ -117,7 +118,11 @@ ${storeLinks(app)}
 <section><h2>Try sample questions</h2><p>These come from the free part of the app.</p>${app.samples.map(sample).join('\n')}</section>
 <section><h2>Questions and answers</h2>${faq}</section>
 <p class="trademark">${esc(app.trademark)}</p>`;
-  const jsonLd = [
+  return { path, html: page({ path, title: `${app.name}: ${app.tagline.replace(/\.$/, '')}`, description, body, jsonLd: appSchema(app, path) }) };
+}
+
+function appSchema(app, path) {
+  return [
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -135,7 +140,6 @@ ${storeLinks(app)}
       mainEntity: app.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     },
   ];
-  return { path, html: page({ path, title: `${app.name}: ${app.tagline.replace(/\.$/, '')}`, description, body, jsonLd }) };
 }
 
 function privacyPage(app) {
@@ -165,7 +169,7 @@ function write(path, content) {
 const android = apps.find(app => app.slug === 'security-lab-android');
 const androidOptions = {
   sample, release,
-  policy: contact => markdown(readFileSync(join(root, 'content/privacy/security-lab-android.md'), 'utf8'), contact)
+  policy: (contact, slug = android.slug) => markdown(readFileSync(join(root, 'content/privacy', slug + '.md'), 'utf8'), contact)
 };
 if (process.argv.includes('--archive')) {
   if (!process.argv.includes('--brand')) throw Error('Only the standalone --brand site can be archived.');
@@ -177,16 +181,25 @@ if (process.argv.includes('--brand')) {
   exportBrand(root, android, androidOptions);
   process.exit(0);
 }
-const review = renderAndroid(android, androidOptions);
+const review = renderAndroid(android, { ...androidOptions, canonical: absolute('/' + android.slug) });
 rmSync(out, { recursive: true, force: true });
 assets(join(out, android.slug));
 const pages = [homePage(), ...apps.flatMap(app => app === android ? [
   { path: '/security-lab-android/', html: review.html },
   { path: '/security-lab-android/privacy/', html: review.privacy },
-] : [appPage(app), privacyPage(app)])];
+] : [
+  companionApps.includes(app) ? catalogProductPage(app) : appPage(app),
+  privacyPage(app),
+])];
+function catalogProductPage(app) {
+  const path = `/${app.slug}/`;
+  const { html } = productPage(app, { canonical: absolute(path), home: '../index.html', sample, jsonLd: appSchema(app, path) });
+  return { path, html };
+}
 for (const { path, html } of pages) write(path, html);
 write('/404.html', page({ path: '/404.html', title: 'Page not found', description: 'This page does not exist.', body: `<section class="hero"><h1>Page not found</h1><p><a href="${href('/')}">Go to the home page</a></p></section>` }));
 copyFileSync(join(root, 'styles.css'), join(out, 'styles.css'));
+copyFileSync(join(root, 'android/style.css'), join(out, 'review.css'));
 write('/.nojekyll', '');
 write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${absolute('/sitemap.xml')}\n`);
 write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(({ path }) => `  <url><loc>${esc(absolute(path))}</loc></url>`).join('\n')}\n</urlset>\n`);

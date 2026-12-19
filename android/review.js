@@ -31,7 +31,7 @@
       utm_source: ['youtube','instagram','tiktok','reddit','google','threads','x','bluesky','qa'],
       utm_medium: ['organic_social','organic','shorts','reels','profile','social','video','test'],
       utm_campaign: ['security-lab-first-wave','android-review','qa'],
-      utm_content: ['hook-a','hook-b','profile','short-a','short-b','qa'],
+      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','qa'],
     };
     for (const [key, values] of Object.entries(allowed)) {
       if (values.includes(tags.get(key))) fields[key] = tags.get(key);
@@ -108,51 +108,11 @@
   });
   screens.hidden = false;
 
-  const forms = [...document.querySelectorAll('form.beta')];
-  let submitting = false;
-  for (const form of forms) {
-    const status = form.querySelector('.beta-status');
-    form.querySelector('button').disabled = false;
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (submitting || form.classList.contains('joined')) return;
-      if (location.protocol === 'file:') {
-        status.textContent = 'Local preview only. Your address was not sent.';
-        return;
-      }
-      submitting = true;
-      const placement = form.dataset.placement;
-      for (const other of forms) {
-        other.querySelector('button').disabled = true;
-        other.elements.email.readOnly = true;
-        other.querySelector('.beta-status').textContent = '';
-      }
-      byId('again').disabled = true;
-      status.textContent = 'Preparing your request…';
-      track('beta_click', null, placement);
-      try {
-        const { join } = await import('./assets/beta.js');
-        await join(form, status);
-        for (const other of forms) {
-          other.reset();
-          other.classList.add('joined');
-          other.querySelector('.beta-fields').hidden = true;
-          other.querySelector('.beta-status').textContent = 'You’re on the list. We’ll email you when testing opens.';
-        }
-        track('beta_submitted', null, placement);
-      } catch (error) {
-        status.textContent = error.message === 'email' ? 'Check the email address and try again.'
-          : ['verification', 'widget'].includes(error.message) ? 'Spam check failed. Please try again.'
-          : 'We couldn’t confirm your request. Please try again.';
-      } finally {
-        submitting = false;
-        byId('again').disabled = false;
-        for (const other of forms) {
-          other.querySelector('button').disabled = false;
-          other.elements.email.readOnly = false;
-        }
-      }
-    };
+  if (typeof setupBeta === 'function') {
+    setupBeta(() => import('./assets/beta.js'), {
+      track: (event, placement) => track(event, null, placement),
+      setBusy: busy => { byId('again').disabled = busy; },
+    });
   }
 
   const openSection = () => {

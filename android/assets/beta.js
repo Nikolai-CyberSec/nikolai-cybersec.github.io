@@ -23,7 +23,7 @@ function loadTurnstile() {
   });
 }
 
-async function challenge(container, sitekey) {
+async function challenge(container, sitekey, action) {
   const widget = await loadTurnstile();
   let widgetId, timer;
   try {
@@ -31,7 +31,7 @@ async function challenge(container, sitekey) {
       const failed = () => reject(new Error('verification'));
       timer = setTimeout(failed, 120000);
       widgetId = widget.render(container, {
-        sitekey, action: 'android_beta', appearance: 'interaction-only',
+        sitekey, action, appearance: 'interaction-only',
         size: container.clientWidth < 310 ? 'compact' : 'flexible',
         callback: resolve, 'error-callback': failed, 'expired-callback': failed,
         'timeout-callback': failed, retry: 'never',
@@ -51,14 +51,14 @@ export async function join(form, status) {
   const { sitekey } = await response.json();
   if (!sitekey) throw new Error('unavailable');
   status.textContent = 'Checking for spam…';
-  const token = await challenge(form.querySelector('.challenge'), sitekey);
+  const token = await challenge(form.querySelector('.challenge'), sitekey, form.dataset.action);
   status.textContent = 'Saving your request…';
   const result = await fetch(endpoint, {
     ...options, method: 'POST', signal: timeout(),
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: form.elements.email.value.trim(), token }),
+    body: JSON.stringify({ email: form.elements.email.value.trim(), token, product: form.dataset.product }),
   });
-  if (result.status === 400) throw new Error('email');
+  if (result.status === 400 && (await result.json()).error === 'email') throw new Error('email');
   if (result.status === 403) throw new Error('verification');
   if (!result.ok || (await result.json()).accepted !== true) throw new Error('unavailable');
 }

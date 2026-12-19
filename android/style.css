@@ -263,3 +263,18 @@ details[open]>summary:after { content:"−" }
   pre code { line-height:1.4 }
   .file { height:33px; margin-bottom:8px }
 }
+
+.product .intro p { display:block; margin-top:12px }
+.product .case-title { font-size:clamp(23px,2.8vw,33px); margin:0 0 14px; line-height:1.14 }
+.product fieldset { display:grid; gap:8px; padding:0; border:0; margin:0 0 14px; min-width:0 }
+.product legend { padding:0 0 14px; color:var(--muted) }
+.product fieldset label { display:flex; align-items:center; gap:10px; min-height:44px; padding:9px 12px; border:1px solid var(--line); border-radius:10px }
+.product fieldset label:has(input:checked) { border-color:var(--blue); background:var(--wash) }
+.product input[type=radio] { margin:0; width:17px; height:17px; flex:none; accent-color:var(--accent) }
+.product button:disabled { cursor:default; opacity:.68 }
+.product .answer .verdict { color:var(--ink) }
+.product .answer.correct .verdict { color:var(--good) }
+.product #course>.wrap,.product #faq>.wrap,.product #access .wrap { min-height:0 }
+.product .close-body h2 { margin:0 }
+.product #privacy h3 { margin-top:4px }
+.product #access #privacy p { font-size:16px }

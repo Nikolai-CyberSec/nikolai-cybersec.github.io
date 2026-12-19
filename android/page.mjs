@@ -1,6 +1,9 @@
 import { readFileSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
+import { companionApps, productPage } from '../product/page.mjs';
+import { androidProduct } from '../content/beta-products.mjs';
+import { betaControls, betaForm } from './beta.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 const address = 'nicklabsecurity@gmail.com';
@@ -41,20 +44,7 @@ export function destination(app) {
 
 function action({ kind, label, url }, placement, brand) {
   if (kind === 'beta' && brand) {
-    return `<form class="beta" data-placement="${placement}" action="/api/beta" method="post" aria-label="Join the Android beta">
-      <div class="beta-fields">
-        <label for="email-${placement}">Email address</label>
-        <div class="beta-row">
-          <input id="email-${placement}" type="email" name="email" autocomplete="email" inputmode="email"
-            autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="info-${placement}">
-          <button type="submit" class="primary" disabled>Join beta <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="challenge"></div>
-        <div class="fine" id="info-${placement}">We’ll email you when Android testing opens. <a href="#privacy">Privacy</a></div>
-        <noscript>Enable JavaScript to join the waiting list.</noscript>
-      </div>
-      <div class="beta-status" role="status" aria-live="polite" aria-atomic="true"></div>
-    </form>`;
+    return betaForm(androidProduct, 'Security Lab for Android', placement);
   }
   return `<a class="primary" data-destination="${kind}" href="${esc(url)}">${label} <span aria-hidden="true">↗</span></a>
     ${kind === 'beta' ? `<p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
@@ -100,16 +90,16 @@ function reviewCases() {
 
 function screenshots() {
   const screens = [
-    ['02-review', 'Code review', 'A Kotlin review with three possible recommendations'],
-    ['03-feedback', 'Explanation', 'An explanation of the selected recommendation and the next lesson'],
-    ['05-home', 'Course map', 'Lessons and progress in the Android course'],
+    ['02-review', 'Code review', 'A Kotlin review with three possible recommendations', 550, 978],
+    ['03-feedback', 'Explanation', 'A checked quiz answer with the correct choice, explanation and next question button', 616, 1336],
+    ['05-home', 'Course map', 'Lessons and progress in the Android course', 550, 978],
   ];
-  return `<div class="device">${screens.map(([name,, alt], i) => `<img ${i ? 'hidden data-' : ''}src="media/${name}.webp" loading="lazy" decoding="async" width="550" height="978" alt="${alt}">`).join('')}</div>
+  return `<div class="device">${screens.map(([name,, alt, width, height], i) => `<img ${i ? 'hidden data-' : ''}src="media/${name}.webp" loading="lazy" decoding="async" width="${width}" height="${height}" alt="${alt}">`).join('')}</div>
   <div class="screens" role="group" aria-label="App screenshots" hidden>${screens.map(([,label],i) => `<button type="button" aria-pressed="${!i}">${label}</button>`).join('')}</div>`;
 }
 
 export function renderAndroid(app, options) {
-  const { sample, policy, brand } = options;
+  const { sample, policy, brand, canonical } = options;
   const { origin, token, host } = deployment(options);
   const target = destination(app);
   const waitlist = brand && target.kind === 'beta';
@@ -132,8 +122,8 @@ export function renderAndroid(app, options) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${heading}">
 <meta property="og:description" content="${text}">
-${origin ? `<link rel="canonical" href="${origin}${path}">
-<meta property="og:url" content="${origin}${path}">
+${origin || canonical ? `<link rel="canonical" href="${esc((origin || canonical) + path)}">` : ''}
+${origin ? `<meta property="og:url" content="${origin}${path}">
 <meta property="og:image" content="${origin}/media/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:alt" content="Security Lab for Android code review practice">` : ''}
@@ -206,14 +196,15 @@ ${meta(title, description, '/', '')}
 <footer class="closing" id="access"><div class="wrap">
   <div class="split close-body">
   <div><div class="eyebrow">Security Lab for Android</div><h2>${target.kind === 'beta' ? 'Join the Android beta' : 'Continue on Android'}</h2>
-<p>${target.kind === 'beta' ? 'The first three modules are free. Join the waiting list to try three short reviews over two weeks when testing opens.' : 'Start with three free modules on Google Play.'}</p>
+<p>${target.kind === 'beta' ? 'If invited to the Google Play closed test, plan to stay enrolled for two weeks, try three short exercises and share feedback. No purchase or public review is required.' : 'Start with three free modules on Google Play.'}</p>
 ${action(target, 'footer', brand)}</div>
   ${target.kind === 'beta' ? read('invitation.svg') : '<img class="store-graphic" alt="Practice code review with Security Lab" loading="lazy" src="media/share.png" width="1024" height="500">'}
   </div>
   <div class="legal">
+  ${brand ? `<p class="product-links">${companionApps.map(product => `<a href="${product.slug}/index.html">${product.name}</a>`).join(' · ')}</p>` : ''}
   ${token ? `<div id="measurement" hidden data-host="${host}" data-token="${token}"><label><input type="checkbox" id="consent" autocomplete="off">Share website usage for this visit</label><a href="#privacy">Details</a></div>` : ''}
   <div class="bottom"><a href="#top">${logo.replace('<img ', '<img loading="lazy" ')}</a><p>${app.trademark}</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></div></footer>
-<script>${read('review.js')}</script>
+<script>${waitlist ? betaControls + '\n' : ''}${read('review.js')}</script>
 <script type="module">
 if (location.protocol !== 'file:' && matchMedia('(min-width: 881px) and (prefers-reduced-motion: no-preference)').matches) {
   const stats = document.querySelector('.overview .stats');
@@ -242,7 +233,22 @@ export function exportBrand(root, app, options) {
   writeFileSync(join(dir,'index.html'), html);
   writeFileSync(join(dir,'privacy/index.html'), privacy);
   assets(dir, true);
-  const urls = origin ? ['/', '/privacy/'].map(path => `<url><loc>${origin}${path}</loc></url>`).join('') : '';
+  const paths = ['/', '/privacy/'];
+  writeFileSync(join(dir, 'review.css'), read('style.css') + '\n');
+  for (const product of companionApps) {
+    const path = `/${product.slug}/`;
+    const page = productPage(product, {
+      brand: true,
+      home: '../index.html',
+      canonical: origin ? origin + path : undefined,
+      policy: options.policy(brandAddress, product.slug),
+    });
+    mkdirSync(join(dir, path, 'privacy'), { recursive: true });
+    writeFileSync(join(dir, path, 'index.html'), page.html);
+    writeFileSync(join(dir, path, 'privacy', 'index.html'), page.privacy);
+    paths.push(path, path + 'privacy/');
+  }
+  const urls = origin ? paths.map(path => `<url><loc>${origin}${path}</loc></url>`).join('') : '';
   writeFileSync(join(dir,'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
   writeFileSync(join(dir,'robots.txt'), origin ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
   console.log('Built standalone site into dist/.');

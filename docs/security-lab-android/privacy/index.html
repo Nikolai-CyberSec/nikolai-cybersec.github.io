@@ -9,6 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Security Lab for Android | App privacy">
 <meta property="og:description" content="How the Android app handles study progress, feedback and purchases.">
+<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-android/privacy/">
 
 <link rel="icon" href="../media/mark.webp" type="image/webp">
 <style>:root {
@@ -275,7 +276,22 @@ details[open]>summary:after { content:"−" }
   .editor { margin:12px 0; padding-bottom:10px }
   pre code { line-height:1.4 }
   .file { height:33px; margin-bottom:8px }
-}</style></head>
+}
+
+.product .intro p { display:block; margin-top:12px }
+.product .case-title { font-size:clamp(23px,2.8vw,33px); margin:0 0 14px; line-height:1.14 }
+.product fieldset { display:grid; gap:8px; padding:0; border:0; margin:0 0 14px; min-width:0 }
+.product legend { padding:0 0 14px; color:var(--muted) }
+.product fieldset label { display:flex; align-items:center; gap:10px; min-height:44px; padding:9px 12px; border:1px solid var(--line); border-radius:10px }
+.product fieldset label:has(input:checked) { border-color:var(--blue); background:var(--wash) }
+.product input[type=radio] { margin:0; width:17px; height:17px; flex:none; accent-color:var(--accent) }
+.product button:disabled { cursor:default; opacity:.68 }
+.product .answer .verdict { color:var(--ink) }
+.product .answer.correct .verdict { color:var(--good) }
+.product #course>.wrap,.product #faq>.wrap,.product #access .wrap { min-height:0 }
+.product .close-body h2 { margin:0 }
+.product #privacy h3 { margin-top:4px }
+.product #access #privacy p { font-size:16px }</style></head>
 <body><main class="policy"><a href="../index.html">← Security Lab for Android</a><h1>App privacy policy</h1><p>Effective date: December 14, 2026. Publisher contact: nicklabsecurity@gmail.com.</p>
 <p>Security Lab for Android stores your course activity on your device: lesson and quiz progress, practice results, streaks and your settings. The app uses this to keep your place and remember your preferences. The app has no account, no ads and no analytics, and it does not give the publisher a copy of your study activity. Your device may include app data in a backup according to its system settings.</p>
 <p><strong>Feedback.</strong> The app connects to the internet for feedback only when you press Send on the feedback screen. It then sends your message, the topic and importance you chose, the app version, the platform and a random number created for this installation, which limits repeated sending. Do not put passwords, keys or personal data in a message. The data is stored with our database provider, Supabase, on servers in the United States, and the provider also processes technical request data such as your IP address. We use feedback to fix and improve our apps and to respond to requests. Feedback is stored without a fixed automatic deletion period. You can request deletion as described below.</p>

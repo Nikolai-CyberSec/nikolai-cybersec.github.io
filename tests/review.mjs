@@ -10,6 +10,8 @@ import { gzipSync } from 'node:zlib';
 import { apps } from '../content/apps.mjs';
 import { destination, renderAndroid, exportBrand } from '../android/page.mjs';
 import { archiveBrand } from '../android/archive.mjs';
+import { betaActions, androidProduct } from '../content/beta-products.mjs';
+import { companionApps } from '../product/page.mjs';
 
 const base = new URL('../dist/',import.meta.url);
 const template = readFileSync(new URL('index.html',base),'utf8');
@@ -49,6 +51,12 @@ try {
   assert(output('privacy/index.html').includes('rel="canonical" href="https://securitylabapps.com/privacy/"'));
   assert(output('robots.txt').includes('https://securitylabapps.com/sitemap.xml'));
   assert(!/data-token|posthog/i.test(output('privacy/index.html')));
+  for (const { slug } of companionApps) {
+    assert(output(slug + '/index.html').includes(`rel="canonical" href="https://securitylabapps.com/${slug}/"`));
+    assert(output(slug + '/privacy/index.html').includes(`rel="canonical" href="https://securitylabapps.com/${slug}/privacy/"`));
+    assert(output('sitemap.xml').includes(`<loc>https://securitylabapps.com/${slug}/</loc>`));
+    assert(!/data-token|posthog/i.test(output(slug + '/index.html')));
+  }
   // Both archives should contain exactly the fresh build, without stale or hidden files.
   const dir = join(staging,'dist');
   const expected = readdirSync(dir,{recursive:true,withFileTypes:true})
@@ -59,7 +67,10 @@ try {
     archiveBrand(staging,app,{...options,release});
     const archive = join(staging,'artifacts',release?'security-lab-release.zip':'security-lab-preview.zip');
     const unzip = (...args)=>execFileSync('unzip',args,{encoding:'utf8'});
-    const entries = release ? [...expected.map(name=>'dist/'+name), 'functions/api/beta.js', 'migrations/0001_beta.sql'].sort() : expected;
+    const entries = release ? [
+      ...expected.map(name=>'dist/'+name), 'functions/api/beta.js', 'content/beta-products.mjs',
+      'migrations/0001_beta.sql', 'migrations/0002_product_beta.sql',
+    ].sort() : expected;
     assert.deepEqual(unzip('-Z1',archive).trim().split('\n').sort(),entries);
     const html = unzip('-p',archive,release?'dist/index.html':'index.html');
     assert.equal(html.includes('property="og:url" content="https://securitylabapps.com/"'),release);
@@ -85,11 +96,11 @@ const child = spawn(bin, ['--headless=new','--remote-debugging-pipe','--no-first
 let id = 0, sessionId, buffer = '';
 const awaiting = new Map();
 const errors = [];
-let configs, submissions, failWrite, widgetLoads;
+let configs, submissions, failWrite, widgetLoads, product = androidProduct;
 const mockWidget = `
   window.turnstile = {
     render(container, opts) {
-      if (!container || opts.sitekey !== "public-test" || opts.action !== "android_beta") window.allSafe = false;
+      if (!container || opts.sitekey !== "public-test" || opts.action !== ${JSON.stringify(betaActions)}[document.querySelector("form.beta").dataset.product]) window.allSafe = false;
       setTimeout(() => window.rejectChallenge ? opts["error-callback"]() : opts.callback("test-proof"), 25);
       return "mock-widget";
     },
@@ -125,9 +136,15 @@ child.stdio[4].on('data',chunk=>{
         requestId, responseCode:status, responseHeaders:[{name:'Content-Type',value:mime}],
         body:Buffer.from(body).toString('base64')
       });
-      if (url.origin==='http://localhost' && /^\/(index\.html|media\/[\w-]+\.webp|assets\/beta\.js)$/.test(url.pathname)) {
-        const mime=url.pathname.endsWith('webp')?'image/webp':url.pathname.endsWith('js')?'text/javascript':'text/html; charset=utf-8';
-        fulfill(readFileSync(new URL(url.pathname.slice(1),base)),mime);
+      const publicFile = url.pathname === '/' + product + '/' ? product + '/index.html'
+        : /^(?:\/index\.html|\/media\/[\w-]+\.webp|\/assets\/beta\.js|\/review\.css)$/.test(url.pathname)
+          ? url.pathname.slice(1) : null;
+      if (url.origin==='http://localhost' && publicFile) {
+        const mime = publicFile.endsWith('webp') ? 'image/webp' : publicFile.endsWith('js') ? 'text/javascript'
+          : publicFile.endsWith('css') ? 'text/css' : 'text/html; charset=utf-8';
+        fulfill(readFileSync(new URL(publicFile,base)),mime);
+      } else if (url.href==='http://localhost/favicon.ico') {
+        fulfill('', 'image/x-icon', 404);
       } else if (url.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit') {
         widgetLoads++;
         fulfill(mockWidget,'text/javascript');
@@ -138,7 +155,7 @@ child.stdio[4].on('data',chunk=>{
         submissions++;
         const headers = new Headers(request.headers);
         if (headers.get('origin') !== url.origin || headers.get('content-type') !== 'application/json' ||
-            headers.has('cookie') || request.postData !== JSON.stringify({email:'tester@example.test',token:'test-proof'})) {
+            headers.has('cookie') || request.postData !== JSON.stringify({email:'tester@example.test',token:'test-proof',product})) {
           errors.push('Unexpected beta request headers or fields');
         }
         if (failWrite) fulfill('{"error":"unavailable"}','application/json',503);
@@ -146,7 +163,7 @@ child.stdio[4].on('data',chunk=>{
       } else if (capture && url.href==='https://us.i.posthog.com/i/v0/e/') {
         send('Fetch.continueRequest',{requestId});
       } else {
-        errors.push('Unexpected network request to '+url.origin);
+        errors.push('Unexpected network request to '+url.origin+url.pathname);
         send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
       }
     }
@@ -199,8 +216,9 @@ try {
           opts.credentials !== 'omit' || properties.environment !== 'qa' ||
           opts.body.includes('discard-me') || opts.body.includes('tester@') || opts.body.includes('test-proof') || properties.$process_person_profile!==false ||
           properties.$geoip_disable!==true || properties.utm_source!=='qa' ||
+          properties.utm_content !== ({390: 'full', 1440: 'carousel'})[new URLSearchParams(location.search).get('width')] ||
           Object.keys(properties).some(k=>!['$process_person_profile','$geoip_disable','product','surface','case_id',
-            'environment','completed_count','placement','utm_source','utm_medium','utm_campaign'].includes(k))) {
+            'environment','completed_count','placement','utm_source','utm_medium','utm_campaign','utm_content'].includes(k))) {
         window.allSafe = false;
         throw Error('Unexpected event payload');
       }
@@ -221,7 +239,8 @@ try {
       {name:'prefers-color-scheme',value:[320,375,820,1024].includes(width)?'dark':'light'},
       {name:'prefers-reduced-motion',value:width<=820?'no-preference':'reduce'}]});
     const reverse = [360,820].includes(width);
-    await send('Page.navigate',{url:'http://localhost/index.html?utm_source=qa&utm_medium=test&utm_campaign=qa&utm_content=discard-me&width='+width+(reverse?'#key':'')});
+    const content = ({390: 'full', 1440: 'carousel'})[width] || 'discard-me';
+    await send('Page.navigate',{url:'http://localhost/index.html?utm_source=qa&utm_medium=test&utm_campaign=qa&utm_content='+content+'&width='+width+(reverse?'#key':'')});
     for (let n=0;n<60 && !(await evaluate('document.documentElement?.dataset.ready==="true"'));n++) await wait(25);
     assert(await evaluate('document.documentElement.dataset.ready==="true"'));
     assert(await evaluate('!document.querySelector(".stats[data-moment]")'), 'Unexpected counter effect');
@@ -317,6 +336,15 @@ try {
     await click('#again');
     await click('[data-choice=approve]');
     assert.equal(await evaluate('events.length'),allowed?(capture?6:7):0);
+    if (width === 390) {
+      await click('.screens button:nth-child(2)');
+      await until('document.querySelector(".device img:nth-child(2)").naturalHeight>0');
+      assert(await evaluate(`(() => {
+        const img = document.querySelector(".device img:nth-child(2)");
+        return !img.hidden && img.naturalWidth === 616 && img.naturalHeight === 1336 &&
+          Math.abs(img.clientWidth * 1336 / 616 - img.clientHeight) < 2;
+      })()`));
+    }
     await click('.screens button:last-child');
     assert(await evaluate('document.querySelector(".device img:last-child").hidden===false'));
     await click('.text-link');
@@ -328,6 +356,42 @@ try {
     assert(await evaluate('document.querySelector("#privacy").open'));
     assert.deepEqual(errors,[]);
     console.log(width, 'OK');
+  }
+  if (!capture) {
+    for (const { slug } of companionApps) {
+      product = slug;
+      for (const width of [320, 1440]) {
+        const height = width === 320 ? 680 : 900;
+        configs = submissions = widgetLoads = 0;
+        failWrite = true;
+        await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:width===320,deviceScaleFactor:1});
+        await send('Page.navigate',{url:'http://localhost/' + slug + '/?width=' + width + '#case'});
+        await until('document.querySelector("#case input[type=radio]:not(:disabled)")');
+        await viewportOk();
+        assert(await evaluate('document.querySelectorAll("#case").length === 1'));
+        assert(await evaluate('document.querySelector(".check-answer").disabled'));
+        assert(await evaluate('!document.querySelector("#measurement") && events.length === 0'));
+        assert.deepEqual([configs, submissions, widgetLoads], [0, 0, 0]);
+        await click('#case input[value="1"]');
+        await click('.check-answer');
+        assert(await evaluate('document.activeElement.textContent.startsWith("Review the explanation.")'));
+        await click('#case input[value="' + await evaluate('document.querySelector("#case").dataset.answer') + '"]');
+        await click('.check-answer');
+        assert(await evaluate('document.activeElement.textContent.startsWith("Correct.")'));
+        await evaluate('document.querySelector(".beta input").value = "tester@example.test"');
+        await click('.beta button');
+        await until('document.querySelector(".beta-status").textContent.includes("try again")');
+        assert(await evaluate('document.querySelector(".beta input").value === "tester@example.test"'));
+        failWrite = false;
+        await click('.beta button');
+        await until('document.querySelector(".beta.joined")');
+        assert(await evaluate('!document.querySelector(".beta input").value && allSafe'));
+        assert.deepEqual([configs, submissions, widgetLoads], [2, 2, 1]);
+        await viewportOk();
+        assert.deepEqual(errors, []);
+        console.log(slug, width, 'OK');
+      }
+    }
   }
 } finally {
   clearTimeout(limit);

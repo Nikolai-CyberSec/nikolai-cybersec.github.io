@@ -3,10 +3,12 @@ import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { exportBrand } from './page.mjs';
+import { companionApps } from '../product/page.mjs';
 
 // Only dist/ is public in the release. Keep Pages Functions and SQL outside it.
 const files = [
-  'index.html', 'privacy/index.html', 'robots.txt', 'sitemap.xml',
+  'index.html', 'privacy/index.html', 'robots.txt', 'sitemap.xml', 'review.css',
+  ...companionApps.flatMap(({ slug }) => [slug + '/index.html', slug + '/privacy/index.html']),
   'media/mark.webp', 'media/02-review.webp', 'media/03-feedback.webp',
   'media/05-home.webp', 'media/share.png',
   'assets/beta.js', 'assets/moments/moments.js', 'assets/moments/lib.js',
@@ -26,7 +28,10 @@ export function archiveBrand(root, app, options) {
     const archive = join(stage, output);
     const entries = release ? files.map(name => 'dist/' + name) : files;
     if (release) {
-      for (const name of ['functions/api/beta.js', 'migrations/0001_beta.sql']) {
+      for (const name of [
+        'functions/api/beta.js', 'content/beta-products.mjs',
+        'migrations/0001_beta.sql', 'migrations/0002_product_beta.sql',
+      ]) {
         const source = new URL('../' + name, import.meta.url);
         if (!lstatSync(source).isFile()) throw Error('Expected a regular file: ' + name);
         mkdirSync(join(stage, dirname(name)), { recursive: true });

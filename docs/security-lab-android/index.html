@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Security Lab for Android | Two free Kotlin code reviews">
 <meta property="og:description" content="Review an Android PDF permission and a cloud storage key. Decide what you would approve, then compare your reasoning with the review.">
+<link rel="canonical" href="https://nikolai-cybersec.github.io/security-lab-android/">
 
 <link rel="icon" href="media/mark.webp" type="image/webp">
 <style>:root {
@@ -277,7 +278,22 @@ details[open]>summary:after { content:"−" }
   .editor { margin:12px 0; padding-bottom:10px }
   pre code { line-height:1.4 }
   .file { height:33px; margin-bottom:8px }
-}</style>
+}
+
+.product .intro p { display:block; margin-top:12px }
+.product .case-title { font-size:clamp(23px,2.8vw,33px); margin:0 0 14px; line-height:1.14 }
+.product fieldset { display:grid; gap:8px; padding:0; border:0; margin:0 0 14px; min-width:0 }
+.product legend { padding:0 0 14px; color:var(--muted) }
+.product fieldset label { display:flex; align-items:center; gap:10px; min-height:44px; padding:9px 12px; border:1px solid var(--line); border-radius:10px }
+.product fieldset label:has(input:checked) { border-color:var(--blue); background:var(--wash) }
+.product input[type=radio] { margin:0; width:17px; height:17px; flex:none; accent-color:var(--accent) }
+.product button:disabled { cursor:default; opacity:.68 }
+.product .answer .verdict { color:var(--ink) }
+.product .answer.correct .verdict { color:var(--good) }
+.product #course>.wrap,.product #faq>.wrap,.product #access .wrap { min-height:0 }
+.product .close-body h2 { margin:0 }
+.product #privacy h3 { margin-top:4px }
+.product #access #privacy p { font-size:16px }</style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Security Lab for Android","operatingSystem":"Android","applicationCategory":"EducationalApplication","description":"Spot Android security flaws before you ship. Review a short Kotlin example, choose what you would flag in a pull request, and see how to fix it."},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The app is free to download. The first three modules are free, with one new lesson a day. Full Access is a one-time purchase that opens the other ten modules. There is no subscription."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account, no ads and no analytics. Your progress stays on your device."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lessons, quizzes, cases and labs work offline. The app connects to the internet only to send feedback you write, to check a purchase with the store and to download the modules you bought."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Developers, reviewers and security engineers who want to spot Android security problems in code before release. Examples are for defensive review and fixing."}},{"@type":"Question","name":"Is it affiliated with the platform vendor?","acceptedAnswer":{"@type":"Answer","text":"No. Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC."}}]}]</script>
@@ -369,7 +385,7 @@ details[open]>summary:after { content:"−" }
     <p>Start with three free modules and one new lesson a day. Buy the remaining ten once.</p>
     <a class="text-link" href="#modules">Explore the syllabus <span aria-hidden="true">↓</span></a>
   </div>
-  <div class="showcase"><div class="device"><img src="media/02-review.webp" loading="lazy" decoding="async" width="550" height="978" alt="A Kotlin review with three possible recommendations"><img hidden data-src="media/03-feedback.webp" loading="lazy" decoding="async" width="550" height="978" alt="An explanation of the selected recommendation and the next lesson"><img hidden data-src="media/05-home.webp" loading="lazy" decoding="async" width="550" height="978" alt="Lessons and progress in the Android course"></div>
+  <div class="showcase"><div class="device"><img src="media/02-review.webp" loading="lazy" decoding="async" width="550" height="978" alt="A Kotlin review with three possible recommendations"><img hidden data-src="media/03-feedback.webp" loading="lazy" decoding="async" width="616" height="1336" alt="A checked quiz answer with the correct choice, explanation and next question button"><img hidden data-src="media/05-home.webp" loading="lazy" decoding="async" width="550" height="978" alt="Lessons and progress in the Android course"></div>
   <div class="screens" role="group" aria-label="App screenshots" hidden><button type="button" aria-pressed="true">Code review</button><button type="button" aria-pressed="false">Explanation</button><button type="button" aria-pressed="false">Course map</button></div></div>
 </div></section>
 <section id="faq"><div class="wrap split">
@@ -423,7 +439,7 @@ details[open]>summary:after { content:"−" }
 <footer class="closing" id="access"><div class="wrap">
   <div class="split close-body">
   <div><div class="eyebrow">Security Lab for Android</div><h2>Join the Android beta</h2>
-<p>The first three modules are free. Join the waiting list to try three short reviews over two weeks when testing opens.</p>
+<p>If invited to the Google Play closed test, plan to stay enrolled for two weeks, try three short exercises and share feedback. No purchase or public review is required.</p>
 <a class="primary" data-destination="beta" href="mailto:nicklabsecurity@gmail.com?subject=Security%20Lab%20for%20Android%20beta%20request&amp;body=Please%20let%20me%20know%20when%20the%20Android%20beta%20opens.%20I%20would%20like%20to%20try%20the%20free%20exercises.">Request a beta invite <span aria-hidden="true">↗</span></a>
     <p class="fine">Opens your email app. Send the draft to request an invitation when testing opens.</p>
     <details class="fallback"><summary>No email app?</summary><p>Email <strong>nicklabsecurity@gmail.com</strong> with the subject “Security Lab for Android beta request”.</p></details></div>
@@ -448,6 +464,7 @@ details[open]>summary:after { content:"−" }
 </svg>
   </div>
   <div class="legal">
+
 
   <div class="bottom"><a href="#top"><span class="logo"><img loading="lazy" src="media/mark.webp" width="36" height="36" alt="">Security Lab <span>for Android</span></span></a><p>Security Lab is an independent course, not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p><a href="privacy/index.html">App privacy</a><a href="#privacy">Web privacy</a></div></div></div></footer>
 <script>(() => {
@@ -483,7 +500,7 @@ details[open]>summary:after { content:"−" }
       utm_source: ['youtube','instagram','tiktok','reddit','google','threads','x','bluesky','qa'],
       utm_medium: ['organic_social','organic','shorts','reels','profile','social','video','test'],
       utm_campaign: ['security-lab-first-wave','android-review','qa'],
-      utm_content: ['hook-a','hook-b','profile','short-a','short-b','qa'],
+      utm_content: ['hook-a','hook-b','profile','short-a','short-b','full','carousel','qa'],
     };
     for (const [key, values] of Object.entries(allowed)) {
       if (values.includes(tags.get(key))) fields[key] = tags.get(key);
@@ -560,51 +577,11 @@ details[open]>summary:after { content:"−" }
   });
   screens.hidden = false;
 
-  const forms = [...document.querySelectorAll('form.beta')];
-  let submitting = false;
-  for (const form of forms) {
-    const status = form.querySelector('.beta-status');
-    form.querySelector('button').disabled = false;
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (submitting || form.classList.contains('joined')) return;
-      if (location.protocol === 'file:') {
-        status.textContent = 'Local preview only. Your address was not sent.';
-        return;
-      }
-      submitting = true;
-      const placement = form.dataset.placement;
-      for (const other of forms) {
-        other.querySelector('button').disabled = true;
-        other.elements.email.readOnly = true;
-        other.querySelector('.beta-status').textContent = '';
-      }
-      byId('again').disabled = true;
-      status.textContent = 'Preparing your request…';
-      track('beta_click', null, placement);
-      try {
-        const { join } = await import('./assets/beta.js');
-        await join(form, status);
-        for (const other of forms) {
-          other.reset();
-          other.classList.add('joined');
-          other.querySelector('.beta-fields').hidden = true;
-          other.querySelector('.beta-status').textContent = 'You’re on the list. We’ll email you when testing opens.';
-        }
-        track('beta_submitted', null, placement);
-      } catch (error) {
-        status.textContent = error.message === 'email' ? 'Check the email address and try again.'
-          : ['verification', 'widget'].includes(error.message) ? 'Spam check failed. Please try again.'
-          : 'We couldn’t confirm your request. Please try again.';
-      } finally {
-        submitting = false;
-        byId('again').disabled = false;
-        for (const other of forms) {
-          other.querySelector('button').disabled = false;
-          other.elements.email.readOnly = false;
-        }
-      }
-    };
+  if (typeof setupBeta === 'function') {
+    setupBeta(() => import('./assets/beta.js'), {
+      track: (event, placement) => track(event, null, placement),
+      setBusy: busy => { byId('again').disabled = busy; },
+    });
   }
 
   const openSection = () => {

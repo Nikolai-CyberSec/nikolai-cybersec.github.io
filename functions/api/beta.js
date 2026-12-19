@@ -1,3 +1,5 @@
+import { androidProduct, betaActions } from '../../content/beta-products.mjs';
+
 // Pages Function. Only the public widget key is returned to the browser.
 const siteverify = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const maxBytes = 4096;
@@ -53,6 +55,10 @@ export async function onRequest({ request, env }) {
   }
   const email = input.email.trim().toLowerCase();
   if (!validEmail(email)) return reply(400, { error: 'email' });
+  const product = input.product === undefined ? androidProduct : input.product;
+  if (typeof product !== 'string' || !Object.hasOwn(betaActions, product)) {
+    return reply(400, { error: 'product' });
+  }
   if (typeof input.token !== 'string' || !input.token.trim() || input.token.length > 2048) return denied();
   try {
     const response = await fetch(siteverify, {
@@ -63,10 +69,13 @@ export async function onRequest({ request, env }) {
     });
     if (!response.ok) return unavailable();
     const check = await response.json();
-    if (check.success !== true || check.action !== 'android_beta' || check.hostname !== url.hostname) return denied();
-    const result = await env.BETA_DB.prepare(
-      'INSERT INTO android_beta (email) VALUES (?) ON CONFLICT(email) DO NOTHING'
-    ).bind(email).run();
+    if (check.success !== true || check.action !== betaActions[product] || check.hostname !== url.hostname) return denied();
+    const statement = product === androidProduct
+      ? env.BETA_DB.prepare('INSERT INTO android_beta (email) VALUES (?) ON CONFLICT(email) DO NOTHING').bind(email)
+      : env.BETA_DB.prepare(
+        'INSERT INTO product_beta (product, email) VALUES (?, ?) ON CONFLICT(product, email) DO NOTHING'
+      ).bind(product, email);
+    const result = await statement.run();
     if (!result.success) return unavailable();
     // Never disclose whether this address has signed up before.
     return reply(200, { accepted: true });
