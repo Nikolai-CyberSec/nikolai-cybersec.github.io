@@ -29,7 +29,23 @@ for (const policy of [privacy, catalogPrivacy]) {
 assert(!/github\.io|internaltest|utm_email|@gmail|mailto:|securitylab\.page/i.test(template + privacy));
 assert([template, privacy].every(html=>html.includes('hello@securitylabapps.com')));
 assert(!template.includes('TURNSTILE_SECRET'));
-assert(!/phc_/.test(readFileSync(new URL('../docs/security-lab-android/index.html',import.meta.url),'utf8')));
+// GitHub Pages has no signup API. Keep the static catalog usable without the brand backend.
+const catalog = slug => readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8');
+const catalogAndroid = catalog(androidProduct);
+for (const html of [catalogAndroid, ...companionApps.map(product => catalog(product.slug))]) {
+  assert(html.includes('href="privacy/index.html"'));
+  assert(!/phc_|<form\b|data-token=|<script[^>]+src="[^"]*(?:turnstile|beta\.js)|\/api\/beta\b/i.test(html));
+}
+if (!apps.find(app => app.slug === androidProduct).stores?.play) {
+  const invitations = [...catalogAndroid.matchAll(/data-destination="beta" href="([^"]+)"/g)];
+  assert.equal(invitations.length, 2);
+  for (const [, href] of invitations) {
+    const link = new URL(href.replaceAll('&amp;', '&'));
+    assert.equal(link.protocol, 'mailto:');
+    assert(link.pathname.includes('@') && link.searchParams.get('subject') && link.searchParams.get('body'));
+  }
+}
+
 const app = apps.find(app => app.playOnly);
 const storeApp = { ...app, stores:{ play:'https://play.google.com/store/apps/details?id=example.product' } };
 assert.throws(()=>destination({stores:{play:'https://play.google.com/apps/internaltest/123'}}));
