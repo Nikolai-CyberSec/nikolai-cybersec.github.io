@@ -1,0 +1,19 @@
+<svg class="invitation" viewBox="0 0 520 398" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="letter" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cddbff"/></linearGradient>
+    <linearGradient id="fold" x2=".45" y2="1"><stop stop-color="#668aff"/><stop offset="1" stop-color="#1942d1"/></linearGradient>
+    <linearGradient id="face" x2="1" y2=".25"><stop stop-color="#2850df"/><stop offset="1" stop-color="#6a93ff"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#143397" stop-opacity=".3"/><stop offset="1" stop-color="#143397" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="260" cy="363" rx="221" ry="33" fill="url(#shadow)"/>
+  <circle cx="260" cy="198" r="187" stroke="#7096ff" stroke-opacity=".34"/>
+  <circle cx="260" cy="198" r="162" stroke="#7096ff" stroke-opacity=".48" stroke-dasharray="4 6"/>
+  <path d="M104 153 241 56q19-13 38 0l137 97v177H104Z" fill="#254edb"/>
+  <rect x="137" y="43" width="246" height="245" rx="15" fill="url(#letter)" stroke="#b4c9ff"/>
+  <image x="234" y="73" width="52" height="52" href="media/mark.webp"/>
+  <path d="M190 150h140m-116 22h92" stroke="#88aaff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M104 153 377 346H119q-15 0-15-15Z" fill="url(#face)"/>
+  <path d="M416 153 143 346h258q15 0 15-15Z" fill="url(#fold)"/>
+  <path d="m104 331 140-92q16-11 32 0l140 92q0 15-15 15H119q-15 0-15-15Z" fill="url(#face)"/>
+  <path d="m105 331 139-92q16-11 32 0l139 92" stroke="#94baff" stroke-width="2"/>
+</svg>
