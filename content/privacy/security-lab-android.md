@@ -14,15 +14,16 @@ our database provider, Supabase, on servers in the United States, and the provid
 your IP address. We use feedback to fix and improve our apps and to respond to requests. Feedback is stored without a
 fixed automatic deletion period. You can request deletion as described below.
 
-**Purchases and paid modules.** The first three modules are free. The other modules come with a one-time purchase made through
-Google Play (on Android) or the App Store (on iPhone). The store handles your payment; the publisher does not see your card or
-payment details. When you buy or restore a purchase, the app sends the purchase token (on iPhone, the App Store's signed transaction), the product, the app identifier and the
-module you want to our delivery server, which checks that the purchase is valid (with Google Play, or on iPhone by verifying Apple's signature without contacting Apple) and returns the module. The server
-keeps a one-way hash of the token (on iPhone, of the original transaction identifier), not the token itself, the order identifier (on iPhone, the original transaction identifier itself), the purchase time and which modules were
-downloaded and when, to limit repeated downloads, handle refunds and answer support requests. The app does not automatically
-delete these server records after a fixed period. You can request deletion as described below. The server provider also processes technical request data such as your IP address. The purchase token is
-stored on your device. It is in a file excluded from backups, on Android and on iPhone, and the store provides it again after a
-reinstall. Downloaded modules are left out of backups.
+**Purchases and paid modules.** The first three modules are free. A one-time purchase through Google Play unlocks the
+remaining modules. Google Play handles your payment. The publisher does not see your card or payment details. To deliver
+a paid module after you buy or restore access, the app sends the Google Play purchase token, the product, the app identifier
+and the requested module to our delivery server. The server checks the purchase with Google Play before returning the module.
+It stores a one-way hash of the token, the order identifier, the purchase time, and which modules were downloaded and when.
+We use these records to limit repeated downloads, handle refunds and answer support requests. The server does not store the
+purchase token itself. Records have no fixed automatic deletion period. You can request deletion as described below. The
+server provider also processes technical request data such as your IP address. The app stores the purchase token in a file
+excluded from backups. Google Play can provide the token again when you restore the purchase after reinstalling. Downloaded
+modules are excluded from backups.
 
 **Your choices.** To clear your study progress, open Progress, Settings, Reset progress. Your device's app storage controls can
 clear all local app data. Files you export are stored where you choose and can be deleted there. Source links open in your
