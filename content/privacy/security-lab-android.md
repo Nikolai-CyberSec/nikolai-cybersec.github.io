@@ -1,6 +1,6 @@
 # Security Lab for Android Privacy Policy
 
-Effective date: {{PUBLICATION_DATE}}. Publisher contact: {{CONTACT}}.
+Effective date: December 27, 2026. Publisher contact: {{CONTACT}}.
 
 Security Lab for Android stores your course activity on your device: lesson and quiz progress, practice results, streaks and your settings.
 The app uses this to keep your place and remember your preferences. The app has no account, no ads and no analytics, and it
